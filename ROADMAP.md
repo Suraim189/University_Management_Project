@@ -11,8 +11,8 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 | # | Phase | Status | Owner | Gate |
 |---|---|---|---|---|
 | 0 | Documentation scaffold | ✅ | Team | Docs reviewed |
-| 1 | Requirements, environment & solution setup | ⬜ | TBD | Blank app builds and launches |
-| 2 | Base models & validation | ⬜ | M. Umair | Models compile, rules documented |
+| 1 | Requirements, environment & solution setup | ✅ | Team | Blank app builds and launches |
+| 2 | Base models & validation | ✅ | M. Umair | Models compile, rules documented |
 | 3 | Custom DSA library | ⬜ | Split by member | All structures pass tests |
 | 4 | File storage & startup loading | ⬜ | Zain Ali | Data survives restart |
 | 5 | Login, authentication & roles | ⬜ | TBD | All three roles log in |
@@ -33,6 +33,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 ## Phase details
 
 ### Phase 1 — Requirements, environment & solution setup
+**Status:** ✅ Complete (2026-12-11) — `net8.0-windows`, solution builds, startup form launches.
 **Goal:** a clean, agreed skeleton.
 
 - Confirm .NET target and Visual Studio version; record in [docs/DECISIONS.md](docs/DECISIONS.md).
@@ -45,6 +46,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 **Exit:** blank form builds and launches; structure reviewed by all members.
 
 ### Phase 2 — Base models & validation
+**Status:** ✅ Complete (2026-12-11) — models/enums and `ValidationHelper` implemented with tests.
 **Goal:** all entities as plain C# classes.
 
 - Implement all models and enums from [DATA_MODEL.md](DATA_MODEL.md).

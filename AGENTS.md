@@ -4,8 +4,9 @@ Instructions for AI coding assistants (and humans acting as one) working on Camp
 
 ## Repository state
 
-- **Documentation only.** No solution, project file or source code exists yet.
-- Implementation starts at Phase 1 of [ROADMAP.md](ROADMAP.md).
+- **Phases 1–2 are implemented:** solution/project skeleton, startup form, all entity models/enums, validation helper and xUnit tests.
+- `dotnet build` succeeds. `dotnet test` must run on Windows (the test project targets `net8.0-windows`).
+- Implementation continues at **Phase 3 (custom DSA library)** in [ROADMAP.md](ROADMAP.md).
 - Do not invent existing files or commands. If a dependency file is missing, ask for it or generate it explicitly as part of the requested task.
 
 ## Source of truth

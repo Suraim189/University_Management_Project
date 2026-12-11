@@ -193,14 +193,14 @@ Write to `<file>.tmp`, flush/close, then replace the original; keep a `.bak` whe
 ## ADR-008 — Target framework
 
 - **Date:** 2026-12-11
-- **Status:** Proposed
-- **Deciders:** Team (confirm in Phase 1)
+- **Status:** Accepted
+- **Deciders:** Team (confirmed in Phase 1)
 
 ### Context
 The blueprint says to select one supported .NET target and use it on all machines.
 
-### Decision (proposed)
-Use **.NET 8 (LTS), `net8.0-windows`**, with nullable reference types enabled and the latest C# language version supported by the SDK.
+### Decision
+Use **.NET 8 (LTS), `net8.0-windows`**, with nullable reference types enabled, `EnableWindowsTargeting` for cross-platform compile checks, and the latest C# language version supported by the SDK.
 
 ### Consequences
 - Modern, supported, widely available.
@@ -237,14 +237,14 @@ Seed one Admin (`admin`), one Faculty (`faculty1`) and one Student (`student1`) 
 ## ADR-010 — Test framework and project placement
 
 - **Date:** 2026-12-11
-- **Status:** Proposed
-- **Deciders:** Team (confirm in Phase 3)
+- **Status:** Accepted
+- **Deciders:** Team (confirmed in Phase 2)
 
 ### Context
 DSA and services need automated tests.
 
-### Decision (proposed)
-Use **xUnit** in `CampusConnect.Tests` targeting `net8.0-windows`, referencing the application project. If referencing WinForms causes issues, extract non-UI code to `CampusConnect.Core` (superseding ADR-003) rather than abandoning tests.
+### Decision
+Use **xUnit** in `CampusConnect.Tests` targeting `net8.0-windows`, referencing the application project; Phase 2 added the first model/validation tests. If referencing WinForms causes issues, extract non-UI code to `CampusConnect.Core` (superseding ADR-003) rather than abandoning tests.
 
 ### Consequences
 - Automated regression safety.

@@ -6,9 +6,9 @@ Testing is a phase gate, not an afterthought. Every required DSA and every modul
 
 | Level | Scope | Where |
 |---|---|---|
-| Unit | One structure/algorithm/service method | `Tests/` project (xUnit recommended) |
-| Integration | Service + repository + indexes together | `Tests/` |
-| Persistence | CSV round-trip, malformed rows, missing files, write failure | `Tests/` + manual |
+| Unit | One structure/algorithm/service method | `CampusConnect.Tests/` (xUnit) |
+| Integration | Service + repository + indexes together | `CampusConnect.Tests/` |
+| Persistence | CSV round-trip, malformed rows, missing files, write failure | `CampusConnect.Tests/` + manual |
 | UI smoke | Forms open, validation messages, role-based navigation | Manual checklist |
 | Acceptance | Full end-to-end campus scenario | Manual + demo |
 

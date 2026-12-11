@@ -8,7 +8,7 @@ CampusConnect is a Windows Forms desktop application. Development is expected on
 |---|---|---|
 | Windows | 10/11 | WinForms target |
 | Visual Studio 2022+ | with **.NET desktop development** workload | Recommended IDE |
-| .NET SDK | 8.0 LTS (proposed) | Confirm target in [DECISIONS.md](DECISIONS.md) |
+| .NET SDK | 8.0 LTS (confirmed) | Confirm target in [DECISIONS.md](DECISIONS.md) |
 | Git | any recent | Version control |
 | (optional) VS Code | latest | With C# Dev Kit |
 
@@ -46,7 +46,7 @@ Expected result in Phase 1: an empty form launches. Later phases open `LoginForm
 dotnet test
 ```
 
-The test project (`CampusConnect.Tests`) is added in Phase 3. Until then, `dotnet test` may report no test projects — that is expected, not a failure.
+The test project (`CampusConnect.Tests`) already exists with the Phase 2 model/validation tests. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
 
 ## Data files
 
@@ -73,7 +73,7 @@ Seeded in Phase 5; documented in [README.md](../README.md#quick-start).
 
 Change these for any non-demo use. They are stored as PBKDF2 hashes.
 
-## First-run checklist
+## First-run checklist (target after Phase 5)
 
 - [ ] `dotnet build` succeeds with 0 errors.
 - [ ] Application launches to the expected form.

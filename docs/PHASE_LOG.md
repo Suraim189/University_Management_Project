@@ -6,9 +6,9 @@ Running record of completed phases. Update at every gate: what was done, files a
 
 | Date | Phase | Status | Summary | Tests | Known issues |
 |---|---|---|---|---|---|
-| 2026-12-11 | 0 — Documentation scaffold | ✅ | Added README, architecture, data model, DSA guide, modules, roadmap, testing, contributing, AI workflow, ADRs, team, demo, FAQ, glossary | N/A (docs only) | Solution not created yet |
-| | 1 — Setup | ⬜ | | | |
-| | 2 — Models | ⬜ | | | |
+| 2026-12-11 | 0 — Documentation scaffold | ✅ | Added README, architecture, data model, DSA guide, modules, roadmap, testing, contributing, AI workflow, ADRs, team, demo, FAQ, glossary | N/A (docs only) | None |
+| 2026-12-11 | 1 — Setup | ✅ | Created `CampusConnect.sln`, WinForms project, folder/layer skeleton, `global.json`, `.editorconfig`; startup form launches | `dotnet build` → 0 warnings, 0 errors | None |
+| 2026-12-11 | 2 — Models | ✅ | Implemented 12 entities, 6 enums, `ValidationHelper`/`ValidationException`, xUnit test project | `dotnet build` clean; 32/32 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once |
 | | 3 — DSA library | ⬜ | | | |
 | | 4 — Storage | ⬜ | | | |
 | | 5 — Auth | ⬜ | | | |
@@ -23,6 +23,24 @@ Running record of completed phases. Update at every gate: what was done, files a
 | | 14 — Integration | ⬜ | | | |
 | | 15 — Testing | ⬜ | | | |
 | | 16 — Docs/Demo | ⬜ | | | |
+
+## Completed phase details
+
+### Phase 1 — Setup
+- **Date:** 2026-12-11
+- **Status:** ✅ done
+- **Added:** `CampusConnect.sln`, `CampusConnect/CampusConnect.csproj`, `Program.cs`, `Forms/StartupForm.*`, folder skeleton (`Models`, `DataStructures`, `Algorithms`, `Services`, `DataAccess`, `Utilities`, `Resources`, `Data`), `CampusConnect.Tests/`, `global.json`, `.editorconfig`.
+- **Target:** `net8.0-windows`, nullable enabled, `EnableWindowsTargeting` for compile checks.
+- **Verification:** `dotnet build CampusConnect.sln` → 0 warnings, 0 errors.
+- **Exit condition:** solution builds; startup form is the launch target.
+
+### Phase 2 — Models & validation
+- **Date:** 2026-12-11
+- **Status:** ✅ done
+- **Added:** `User`, `Student`, `Faculty`, `Department`, `Facility`, `Reservation`, `Complaint`, `Event`, `EventRegistration`, `Activity`, `CampusLocation`, `CampusEdge`; enums `Role`, `ReservationStatus`, `ComplaintStatus`, `Priority`, `EventStatus`, `RegistrationStatus`; `ValidationHelper`, `ValidationException`; model/validation tests.
+- **Verification:** `dotnet build` clean; 32 tests passed through a `net8.0` harness that links the models/utilities (the `net8.0-windows` test host cannot run on Linux).
+- **Follow-up:** run `dotnet test` on the Windows development machine.
+- **Exit condition:** models compile, no Form dependency, validation rules match [DATA_MODEL.md](../DATA_MODEL.md).
 
 ## Entry template
 

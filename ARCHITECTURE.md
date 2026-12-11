@@ -64,7 +64,7 @@ Root namespace: `CampusConnect`.
 | `Services/` | `CampusConnect.Services` | `StudentService`, `ReservationService` |
 | `DataAccess/` | `CampusConnect.DataAccess` | `CsvFileManager`, `StudentRepository` |
 | `Utilities/` | `CampusConnect.Utilities` | `ValidationHelper`, `PasswordHasher` |
-| `Tests/` | `CampusConnect.Tests` | `CustomBSTTests`, `ReservationServiceTests` |
+| `CampusConnect.Tests/` | `CampusConnect.Tests` | `CustomBSTTests`, `ReservationServiceTests` |
 
 One authoritative model definition per entity, owned by the team (see [docs/TEAM.md](docs/TEAM.md)). Nobody creates a private duplicate `Student` or `Reservation`.
 

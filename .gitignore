@@ -35,6 +35,10 @@ Data/*.bak
 Thumbs.db
 desktop.ini
 
+# Office temp/lock files
+~$*
+.~*
+
 # Local notes / secrets
 .env
 *.local.md

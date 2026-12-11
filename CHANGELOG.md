@@ -5,11 +5,23 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 ## [Unreleased]
 
 ### Planned
-- Phase 1: solution setup and folder/namespace skeleton.
-- Phase 2: models, enums and validation.
 - Phase 3: custom DSA library and tests.
 - Phase 4: CSV persistence and startup index rebuild.
 - Phases 5–16: authentication, dashboard, modules, integration, testing and demo.
+
+## [0.2.0] — 2026-12-11
+
+### Added
+- `CampusConnect.sln`, WinForms project targeting `net8.0-windows`, and the layered folder skeleton.
+- Phase 1 startup form and application entry point.
+- All entity models: `User`, `Student`, `Faculty`, `Department`, `Facility`, `Reservation`, `Complaint`, `Event`, `EventRegistration`, `Activity`, `CampusLocation`, `CampusEdge`.
+- Enums: `Role`, `ReservationStatus`, `ComplaintStatus`, `Priority`, `EventStatus`, `RegistrationStatus`.
+- `ValidationHelper` and `ValidationException` covering required text, email, phone, capacity, ranges, dates, enums and PBKDF2 hash format.
+- `CampusConnect.Tests` with model-construction and validation tests (32 tests).
+- `global.json`, `.editorconfig` and `.gitignore` updates.
+
+### Changed
+- Roadmap, phase log, setup guide and ADRs updated to reflect Phases 1–2.
 
 ## [0.1.0] — 2026-12-11
 

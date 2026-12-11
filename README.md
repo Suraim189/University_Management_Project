@@ -4,7 +4,7 @@
 
 CampusConnect is a desktop application that brings university services into one interconnected system: people and departments, facilities and reservations, complaints, events, campus navigation, reports, and a DSA demonstration lab. The point is not to build isolated algorithm demos — every required data structure is used in a real workflow.
 
-> **Current state:** documentation-first scaffold. No application code exists yet. Implementation starts at Phase 1 in [ROADMAP.md](ROADMAP.md).
+> **Current state:** Phases 1–2 complete. The solution skeleton, all entity models/enums and the validation helper are implemented and build cleanly. Phase 3 (custom DSA library) is next. See [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -20,6 +20,12 @@ CampusConnect is a desktop application that brings university services into one 
 | Difficulty | Medium, with broad DSA coverage |
 
 The original proposal mentioned C++ with Qt. The **C# WinForms blueprint supersedes it** — see [ADR-001](docs/DECISIONS.md#adr-001--c-windows-forms-over-c-qt).
+
+## Current build
+
+The Phase 1 startup form, running on .NET 8 / Windows Forms:
+
+![CampusConnect Phase 1 startup form](docs/screenshots/phase1-startup.png)
 
 ## Features
 
@@ -55,18 +61,19 @@ The original proposal mentioned C++ with Qt. The **C# WinForms blueprint superse
 The application code will follow the blueprint's layered structure:
 
 ```text
-CampusConnect/
-├── Forms/              WinForms screens and event handlers
-├── Models/             Plain entity classes and enums
-├── DataStructures/     Linked list, stack, queue, BST, heap, hash table, graph
-├── Algorithms/         Searching, sorting, DFS, Dijkstra, Prim
-├── Services/           Application rules, workflows, indexes
-├── DataAccess/         CSV repositories and FileManager
-├── Utilities/          Validation, ID generation, password hashing
-├── Resources/          Logo, icons, campus map
-├── Data/               Seed and runtime CSV files
-├── Tests/              Unit and integration tests
-└── Program.cs          Entry point
+CampusConnect.sln
+├── CampusConnect/
+│   ├── Forms/              WinForms screens and event handlers
+│   ├── Models/             Plain entity classes and enums
+│   ├── DataStructures/     Linked list, stack, queue, BST, heap, hash table, graph
+│   ├── Algorithms/         Searching, sorting, DFS, Dijkstra, Prim
+│   ├── Services/           Application rules, workflows, indexes
+│   ├── DataAccess/         CSV repositories and FileManager
+│   ├── Utilities/          Validation, ID generation, password hashing
+│   ├── Resources/          Logo, icons, campus map
+│   ├── Data/               Seed and runtime CSV files
+│   └── Program.cs          Entry point
+└── CampusConnect.Tests/    Unit and integration tests
 ```
 
 ## Documentation index
@@ -93,7 +100,7 @@ CampusConnect/
 
 ## Quick start
 
-> Available after Phase 1 creates the solution.
+> Requires Windows and the .NET 8 SDK. Run from the repository root; the current build opens the Phase 1 startup form.
 
 ```powershell
 # Prerequisites: Windows, .NET 8 SDK, Visual Studio 2022 (or newer)
@@ -101,8 +108,11 @@ git clone <repository-url>
 cd University_Management_Project
 dotnet restore
 dotnet build
+dotnet test
 dotnet run --project CampusConnect
 ```
+
+`dotnet test` must run on Windows (the test project targets `net8.0-windows`). The current build opens the Phase 1 startup form until the login flow arrives in Phase 5.
 
 See [docs/SETUP.md](docs/SETUP.md) for full instructions and troubleshooting.
 
