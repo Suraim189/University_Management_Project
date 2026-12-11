@@ -22,6 +22,8 @@ If the WinForms project cannot be referenced cleanly by the test runner, extract
 
 ## DSA test matrix
 
+> **Implemented and green (Phase 3):** 51 automated test cases cover the structures and algorithms below. Tests live in `CampusConnect.Tests/`.
+
 ### Linked list
 - Add first / add last / insert at head, middle, tail, invalid index.
 - Remove existing, missing, first, last, only element.

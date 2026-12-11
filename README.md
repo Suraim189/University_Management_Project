@@ -4,7 +4,7 @@
 
 CampusConnect is a desktop application that brings university services into one interconnected system: people and departments, facilities and reservations, complaints, events, campus navigation, reports, and a DSA demonstration lab. The point is not to build isolated algorithm demos — every required data structure is used in a real workflow.
 
-> **Current state:** Phases 1–2 complete. The solution skeleton, all entity models/enums and the validation helper are implemented and build cleanly. Phase 3 (custom DSA library) is next. See [ROADMAP.md](ROADMAP.md).
+> **Current state:** Phases 1–3 complete. The solution skeleton, all entity models/enums, the validation helper and the full custom DSA library are implemented and build cleanly with 83 passing tests. Phase 4 (CSV persistence) is next. See [ROADMAP.md](ROADMAP.md).
 
 ---
 

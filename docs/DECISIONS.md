@@ -297,3 +297,34 @@ Waiting requests are ordered by creation timestamp, then ID. Promotions take the
 
 ### Alternatives considered
 - Priority-based waitlists — more complex and outside scope.
+
+---
+
+## ADR-013 — DSA implementation conventions
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Phase 3 implements the custom structures and algorithms. Several behaviours are not fixed by the blueprint but must be consistent across services and tests.
+
+### Decision
+- Duplicate BST keys are **rejected** (`Insert` returns `false`); services translate this into a user-facing duplicate error.
+- Hash-table duplicate keys throw `ArgumentException`; missing `Update` keys throw `KeyNotFoundException`.
+- Graph edges must have **positive, finite** weights; self-loops are rejected. Undirected edges are stored in both adjacency lists but counted once in `EdgeCount`.
+- Re-adding an existing graph edge **overwrites** its weight instead of creating a parallel edge.
+- `Dijkstra` returns `DijkstraResult.Unreachable` (`Found = false`, infinite distance, empty path) rather than throwing for disconnected pairs.
+- `Prim` returns the MST of the reached component and sets `IsConnected = false` when vertices remain unvisited.
+- All traversal/query methods return **new arrays**; internal nodes are never exposed.
+- No built-in collection or library sort/search is used in `DataStructures/` or `Algorithms/`; only arrays, `IComparer<T>`/`IEqualityComparer<T>` and comparer interfaces.
+
+### Consequences
+- Predictable behaviour for services and tests.
+- Callers must check `bool` results and `Found`/`IsConnected` flags instead of catching exceptions.
+- Graph updates touching an existing edge do not change `EdgeCount`.
+
+### Alternatives considered
+- Allowing duplicate keys with counts — more complex and unnecessary for unique campus IDs.
+- Allowing zero/negative weights — breaks Dijkstra and has no campus meaning.
+

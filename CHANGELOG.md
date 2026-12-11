@@ -5,9 +5,19 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 ## [Unreleased]
 
 ### Planned
-- Phase 3: custom DSA library and tests.
 - Phase 4: CSV persistence and startup index rebuild.
 - Phases 5–16: authentication, dashboard, modules, integration, testing and demo.
+
+## [0.3.0] — 2026-12-11
+
+### Added
+- Custom data structures in `CampusConnect/DataStructures/`: `CustomLinkedList<T>`, `CustomStack<T>`, `CustomQueue<T>`, `CustomBST<T>`, `CustomHashTable<TKey,TValue>`, `CustomMinHeap<T>`, `CustomMaxHeap<T>`, `CustomGraph<TVertex>`.
+- Algorithms in `CampusConnect/Algorithms/`: linear and binary search; bubble, selection, insertion, merge and quick sort; recursive DFS, Dijkstra and Prim.
+- `DijkstraResult<TVertex>`, `PrimResult<TVertex>` and `GraphEdge<TVertex>` result types.
+- 51 xUnit tests for structures, algorithms, collisions, resizing, stability, disconnected graphs and invalid input.
+
+### Changed
+- `DSA_GUIDE.md` documents the implemented API surface and Phase 3 test status.
 
 ## [0.2.0] — 2026-12-11
 

@@ -13,7 +13,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 | 0 | Documentation scaffold | ✅ | Team | Docs reviewed |
 | 1 | Requirements, environment & solution setup | ✅ | Team | Blank app builds and launches |
 | 2 | Base models & validation | ✅ | M. Umair | Models compile, rules documented |
-| 3 | Custom DSA library | ⬜ | Split by member | All structures pass tests |
+| 3 | Custom DSA library | ✅ | Team | All structures pass tests |
 | 4 | File storage & startup loading | ⬜ | Zain Ali | Data survives restart |
 | 5 | Login, authentication & roles | ⬜ | TBD | All three roles log in |
 | 6 | Dashboard & navigation shell | ⬜ | Zain Ali | Role-aware shell works |
@@ -59,6 +59,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 **Exit:** models compile; no model references a Form/control; rules documented.
 
 ### Phase 3 — Custom DSA library
+**Status:** ✅ Complete (2026-12-11) — all structures, algorithms and 51 DSA tests implemented; no prohibited built-ins.
 **Goal:** every required structure and algorithm, independently tested.
 
 - `CustomLinkedList<T>`, `CustomStack<T>`, `CustomQueue<T>`.

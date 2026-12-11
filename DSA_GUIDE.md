@@ -11,6 +11,20 @@ This is the contract for every required data structure and algorithm. All implem
 5. Every class documents public methods and time complexity (XML comments welcome).
 6. Every structure has tests for empty, single-item, duplicate, boundary and invalid-input cases.
 
+## Implementation status
+
+Phase 3 is complete (2026-12-11). Every catalog entry below is implemented and covered by xUnit tests in `CampusConnect.Tests/`.
+
+| Area | Files | Tests |
+|---|---|---|
+| Structures | `CustomLinkedList`, `CustomStack`, `CustomQueue`, `CustomBST`, `CustomHashTable`, `CustomMinHeap`, `CustomMaxHeap`, `CustomGraph` | 38 |
+| Searching & sorting | `SearchAlgorithms`, `SortAlgorithms` | 6 |
+| Graph algorithms | `GraphAlgorithms` + `GraphResults` | 7 |
+| Phase 2 models & validation | `Models/`, `Utilities/` | 32 |
+| **Total** | | **83** |
+
+Verification: `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. The `net8.0-windows` test host cannot run on Linux, so the suite was executed through an equivalent `net8.0` harness that links the same source files — `83 passed, 0 failed`. Run `dotnet test` on the Windows development machine to confirm on the target platform.
+
 ## Structure catalog
 
 | Topic | Class | File | Key operations | Complexity |
@@ -19,10 +33,10 @@ This is the contract for every required data structure and algorithm. All implem
 | Stack | `CustomStack<T>` | `DataStructures/CustomStack.cs` | `Push`, `Pop`, `Peek`, `IsEmpty`, `Clear`, `Count` | O(1) per op |
 | Queue | `CustomQueue<T>` | `DataStructures/CustomQueue.cs` | `Enqueue`, `Dequeue`, `Peek`, `IsEmpty`, `Count`, `Clear` | O(1) per op |
 | BST | `CustomBST<T>` | `DataStructures/CustomBST.cs` | `Insert`, `Search`, `Delete`, `Contains`, `InOrder`, `PreOrder`, `PostOrder`, `Min`, `Max` | average O(log n); worst O(n); traversal O(n) |
-| Hash table | `CustomHashTable<TKey,TValue>` | `DataStructures/CustomHashTable.cs` | `Add`, `TryGet`, `Update`, `Remove`, `ContainsKey`, `Count` | average O(1); worst O(n) |
-| Min heap | `CustomMinHeap<T>` | `DataStructures/CustomMinHeap.cs` | `Insert`, `Peek`, `Extract`, `Count`, `IsEmpty` | insert/extract O(log n); peek O(1); build O(n) |
-| Max heap | `CustomMaxHeap<T>` | `DataStructures/CustomMaxHeap.cs` | `Insert`, `Peek`, `Extract`, `Count`, `IsEmpty` | insert/extract O(log n); peek O(1) |
-| Graph | `CustomGraph<TVertex>` | `DataStructures/CustomGraph.cs` | `AddVertex`, `AddEdge`, `RemoveEdge`, `GetNeighbors`, `Vertices`, `EdgeCount` | space O(V+E) |
+| Hash table | `CustomHashTable<TKey,TValue>` | `DataStructures/CustomHashTable.cs` | `Add`, `TryGet`, `Update`, `Remove`, `ContainsKey`, `Keys`, `Values`, `LoadFactor`, `Count` | average O(1); worst O(n) |
+| Min heap | `CustomMinHeap<T>` | `DataStructures/CustomMinHeap.cs` | `Insert`, `Peek`, `Extract`, `Count`, `IsEmpty`, `Clear` | insert/extract O(log n); peek O(1) |
+| Max heap | `CustomMaxHeap<T>` | `DataStructures/CustomMaxHeap.cs` | `Insert`, `Peek`, `Extract`, `Count`, `IsEmpty`, `Clear` | insert/extract O(log n); peek O(1) |
+| Graph | `CustomGraph<TVertex>` | `DataStructures/CustomGraph.cs` | `AddVertex`, `AddEdge`, `RemoveEdge`, `GetNeighbors`, `Vertices`, `ContainsVertex`, `ContainsEdge`, `EdgeCount` | space O(V+E); add/remove edge O(d) |
 
 ## Algorithm catalog
 
@@ -119,7 +133,7 @@ Recommendation: reject duplicate keys by default (`Insert` returns `false`). Ser
 ```csharp
 public sealed class CustomHashTable<TKey,TValue>
 {
-    public CustomHashTable(int initialCapacity = 17);
+    public CustomHashTable(int initialCapacity = 17, IEqualityComparer<TKey>? comparer = null);
     public int Count { get; }
     public double LoadFactor { get; }
     public void Add(TKey key, TValue value);          // duplicate key throws
@@ -142,13 +156,16 @@ public sealed class CustomHashTable<TKey,TValue>
 ```csharp
 public sealed class CustomMinHeap<T>
 {
-    public CustomMinHeap(IComparer<T> comparer);
+    public CustomMinHeap();
+    public CustomMinHeap(int initialCapacity);
+    public CustomMinHeap(IComparer<T> comparer, int initialCapacity = 4);
     public int Count { get; }
     public bool IsEmpty { get; }
     public void Insert(T value);   // sift up
     public T Peek();               // root, O(1); throws when empty
     public T Extract();            // sift down; throws when empty
-    public T[] ToArray();
+    public T[] ToArray();          // copy
+    public void Clear();
 }
 // CustomMaxHeap<T> mirrors this API; comparator is inverted internally.
 ```
@@ -160,22 +177,53 @@ public sealed class CustomMinHeap<T>
 ### `CustomGraph<TVertex>`
 
 ```csharp
-public sealed class CustomGraph<TVertex>
+public sealed class CustomGraph<TVertex> where TVertex : notnull
 {
+    public CustomGraph();
+    public CustomGraph(int initialVertexCapacity);
     public int VertexCount { get; }
     public int EdgeCount { get; }
-    public void AddVertex(TVertex vertex);
-    public void AddEdge(TVertex from, TVertex to, double weight, bool directed = false);
+    public bool AddVertex(TVertex vertex);                 // false when it exists
+    public bool AddEdge(TVertex from, TVertex to, double weight, bool directed = false);
     public bool RemoveEdge(TVertex from, TVertex to, bool directed = false);
     public (TVertex Neighbor, double Weight)[] GetNeighbors(TVertex vertex);
     public TVertex[] Vertices();
     public bool ContainsVertex(TVertex vertex);
+    public bool ContainsEdge(TVertex from, TVertex to);
+    public void Clear();
 }
 ```
 
-- Custom adjacency list: array/own linked list of vertices, each with an own linked list of edges.
-- Reject negative edge weights (`ArgumentException`), because Dijkstra depends on non-negative weights.
-- Undirected edges add both directions; prevent duplicate parallel edges or define overwrite behavior in Phase 3.
+- Custom adjacency list: linked list of vertices; a custom hash table indexes vertices; each vertex keeps its own linked list of edges.
+- Reject non-positive, `NaN` and infinite edge weights (`ArgumentOutOfRangeException`), because Dijkstra depends on positive weights.
+- Reject self-loops (`ArgumentException`).
+- Undirected edges add both directions and count once in `EdgeCount`; re-adding an edge overwrites its weight instead of duplicating it.
+
+### Graph algorithm results
+
+```csharp
+public static class GraphAlgorithms
+{
+    public static TVertex[] Dfs<TVertex>(CustomGraph<TVertex> graph, TVertex start);
+    public static DijkstraResult<TVertex> Dijkstra<TVertex>(CustomGraph<TVertex> graph, TVertex start, TVertex end);
+    public static PrimResult<TVertex> Prim<TVertex>(CustomGraph<TVertex> graph, TVertex start);
+}
+
+public sealed class DijkstraResult<TVertex>
+{
+    public bool Found { get; }
+    public double Distance { get; }       // PositiveInfinity when unreachable
+    public TVertex[] Path { get; }        // empty when unreachable
+}
+
+public sealed class PrimResult<TVertex>
+{
+    public bool IsConnected { get; }      // true when every vertex was reached
+    public double TotalWeight { get; }
+    public GraphEdge<TVertex>[] Edges { get; }
+    public TVertex[] VisitedVertices { get; }
+}
+```
 
 ## Algorithm notes and edge cases
 
