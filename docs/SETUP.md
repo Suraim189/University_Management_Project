@@ -1,0 +1,106 @@
+# Setup & Run Guide
+
+CampusConnect is a Windows Forms desktop application. Development is expected on Windows with Visual Studio; building on Linux/macOS is not supported by WinForms.
+
+## Prerequisites
+
+| Tool | Version | Notes |
+|---|---|---|
+| Windows | 10/11 | WinForms target |
+| Visual Studio 2022+ | with **.NET desktop development** workload | Recommended IDE |
+| .NET SDK | 8.0 LTS (proposed) | Confirm target in [DECISIONS.md](DECISIONS.md) |
+| Git | any recent | Version control |
+| (optional) VS Code | latest | With C# Dev Kit |
+
+Confirm the target framework with the team before Phase 1 and use the same target on every machine.
+
+## Clone
+
+```powershell
+git clone <repository-url>
+cd University_Management_Project
+```
+
+## Open / build
+
+### Visual Studio
+
+1. Open `CampusConnect.sln` (created in Phase 1).
+2. Set `CampusConnect` as the startup project.
+3. Build → Build Solution (`Ctrl+Shift+B`).
+4. Run (`F5`).
+
+### CLI
+
+```powershell
+dotnet restore
+dotnet build
+dotnet run --project CampusConnect
+```
+
+Expected result in Phase 1: an empty form launches. Later phases open `LoginForm`.
+
+## Tests
+
+```powershell
+dotnet test
+```
+
+The test project (`CampusConnect.Tests`) is added in Phase 3. Until then, `dotnet test` may report no test projects — that is expected, not a failure.
+
+## Data files
+
+- CSV files live in `Data/` next to the executable / project.
+- Seed data is committed; the app creates missing files on first run.
+- To reset local test data to the committed seed:
+
+```powershell
+git checkout -- Data/
+```
+
+- Back up or copy `Data/` before destructive demo tests.
+- If the app writes to `bin/.../Data`, confirm the copy behavior in Phase 4 (prefer one canonical `Data/` path resolved at startup).
+
+## Demo credentials
+
+Seeded in Phase 5; documented in [README.md](../README.md#quick-start).
+
+| Role | Username | Password |
+|---|---|---|
+| Admin | `admin` | `Admin@123` |
+| Faculty | `faculty1` | `Faculty@123` |
+| Student | `student1` | `Student@123` |
+
+Change these for any non-demo use. They are stored as PBKDF2 hashes.
+
+## First-run checklist
+
+- [ ] `dotnet build` succeeds with 0 errors.
+- [ ] Application launches to the expected form.
+- [ ] `Data/` exists and seed files load.
+- [ ] Login works for all three demo roles.
+- [ ] Dashboard counts match the data.
+- [ ] Restart preserves test changes.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `NETSDK1100` / Windows targeting error | Building on non-Windows | Use Windows, or enable Windows targeting only for compilation experiments (not for running) |
+| Missing workload | .NET desktop workload not installed | Visual Studio Installer → add **.NET desktop development** |
+| `dotnet` not recognized | SDK not on PATH | Reinstall SDK, reopen terminal |
+| Designer fails to load a form | Build errors or partial classes mismatch | Build first; check `.Designer.cs` and constructor |
+| Data not persisting | Wrong working directory / file path | Resolve `Data/` relative to the executable in Phase 4; verify write permissions |
+| CSV parse exception | Unescaped comma/quote/newline | Use the escaping-aware writer; validate with a round-trip test |
+| Login fails for seed account | Hash/salt mismatch or user not seeded | Regenerate seed hashes with the same PBKDF2 settings |
+| Tests can't reference WinForms project | Target framework mismatch | Reference a `net8.0-windows` test project or extract `CampusConnect.Core` (record decision) |
+
+## Presentation machine
+
+Before the final demo:
+
+1. Build and run on the presentation laptop, not just a dev machine.
+2. Confirm the .NET desktop runtime/SDK is installed.
+3. Copy the seeded `Data/` folder.
+4. Run the [demo script](DEMO_SCRIPT.md) end to end.
+5. Keep a backup build and data folder on a USB drive.

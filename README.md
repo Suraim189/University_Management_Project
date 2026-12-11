@@ -1,0 +1,135 @@
+# CampusConnect
+
+**Smart Campus Management & Navigation System** — a Data Structures & Algorithms semester project.
+
+CampusConnect is a desktop application that brings university services into one interconnected system: people and departments, facilities and reservations, complaints, events, campus navigation, reports, and a DSA demonstration lab. The point is not to build isolated algorithm demos — every required data structure is used in a real workflow.
+
+> **Current state:** documentation-first scaffold. No application code exists yet. Implementation starts at Phase 1 in [ROADMAP.md](ROADMAP.md).
+
+---
+
+## Project at a glance
+
+| Item | Value |
+|---|---|
+| Language / UI | C# with Windows Forms (.NET) |
+| Storage | CSV / text files (no database) |
+| Methodology | Waterfall — sequential phases with sign-off gates |
+| Team | M. Umair (1187), Suraim (1201), Zain Ali (1214) |
+| Scope | Single-computer desktop application; no network or multi-user editing |
+| Difficulty | Medium, with broad DSA coverage |
+
+The original proposal mentioned C++ with Qt. The **C# WinForms blueprint supersedes it** — see [ADR-001](docs/DECISIONS.md#adr-001--c-windows-forms-over-c-qt).
+
+## Features
+
+- **Authentication & roles** — Admin, Faculty and Student dashboards with service-level authorization.
+- **People management** — students, faculty, departments; add, edit, delete, search, sort.
+- **Facilities & reservations** — conflict detection, first-come-first-served waiting queue, promotion on cancellation.
+- **Complaints & maintenance** — priority processing with a max heap, assignment and lifecycle tracking.
+- **Events & registrations** — capacity limits, waiting lists, score rankings.
+- **Campus navigation** — weighted graph, DFS reachability, Dijkstra shortest path, Prim minimum spanning tree.
+- **Undo / redo & activity history** — custom stacks and a persisted activity log.
+- **Reports & DSA Lab** — custom sorting/searching, plus a safe visualizer for every required structure.
+- **Persistence** — CSV files reloaded and indexes rebuilt at startup.
+
+## Required DSA coverage
+
+| Topic | Custom implementation | Used by |
+|---|---|---|
+| Linked List | `CustomLinkedList<T>` | primary record collections, histories |
+| Stack | `CustomStack<T>` | undo, redo, recent activity |
+| Queue | `CustomQueue<T>` | reservation and event waiting lists |
+| Recursion | recursive methods | DFS, tree traversals, department hierarchy |
+| Binary Search Tree | `CustomBST<T>` | ordered student/faculty/facility indexes |
+| Heap | `CustomMinHeap<T>`, `CustomMaxHeap<T>` | complaint priority, rankings, Dijkstra |
+| Hash Table | `CustomHashTable<TKey,TValue>` | lookup by registration no., faculty ID, booking ID, complaint ID |
+| Graph | `CustomGraph<TVertex>` | campus buildings and walkways |
+| Searching | linear, binary | record lookup and reports |
+| Sorting | bubble, selection, insertion, merge, quick | lists and reports |
+
+**Hard rule:** no `List<T>`, `LinkedList<T>`, `Stack<T>`, `Queue<T>`, `Dictionary<TKey,TValue>`, `SortedDictionary<TKey,TValue>`, `PriorityQueue<T>`, LINQ `OrderBy`, or built-in sort/search may replace these implementations. Details in [DSA_GUIDE.md](DSA_GUIDE.md).
+
+## Repository layout (target)
+
+The application code will follow the blueprint's layered structure:
+
+```text
+CampusConnect/
+├── Forms/              WinForms screens and event handlers
+├── Models/             Plain entity classes and enums
+├── DataStructures/     Linked list, stack, queue, BST, heap, hash table, graph
+├── Algorithms/         Searching, sorting, DFS, Dijkstra, Prim
+├── Services/           Application rules, workflows, indexes
+├── DataAccess/         CSV repositories and FileManager
+├── Utilities/          Validation, ID generation, password hashing
+├── Resources/          Logo, icons, campus map
+├── Data/               Seed and runtime CSV files
+├── Tests/              Unit and integration tests
+└── Program.cs          Entry point
+```
+
+## Documentation index
+
+| Document | What it covers |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, dependency rules, startup and request flows |
+| [DATA_MODEL.md](DATA_MODEL.md) | Entities, enums, relationships, CSV formats, validation |
+| [DSA_GUIDE.md](DSA_GUIDE.md) | Class contracts, complexities, algorithm rules, edge cases |
+| [MODULES.md](MODULES.md) | Per-module features, workflows, screens and business rules |
+| [ROADMAP.md](ROADMAP.md) | 16 phases, gates, 10-week schedule, progress |
+| [TESTING.md](TESTING.md) | Test strategy, case matrix, acceptance checklist |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branching, commits, review, coding standards |
+| [AGENTS.md](AGENTS.md) | Rules for AI coding assistants working on this repo |
+| [docs/SETUP.md](docs/SETUP.md) | Environment setup, build and run |
+| [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md) | Prompt templates for phase-by-phase AI work |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decision records (ADRs) |
+| [docs/TEAM.md](docs/TEAM.md) | Ownership, responsibilities, merge approval |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Final demonstration walkthrough |
+| [docs/PHASE_LOG.md](docs/PHASE_LOG.md) | Phase completion log template |
+| [docs/FAQ.md](docs/FAQ.md) | Common questions and scope clarifications |
+| [docs/GLOSSARY.md](docs/GLOSSARY.md) | Terminology |
+| [CHANGELOG.md](CHANGELOG.md) | Change history |
+
+## Quick start
+
+> Available after Phase 1 creates the solution.
+
+```powershell
+# Prerequisites: Windows, .NET 8 SDK, Visual Studio 2022 (or newer)
+git clone <repository-url>
+cd University_Management_Project
+dotnet restore
+dotnet build
+dotnet run --project CampusConnect
+```
+
+See [docs/SETUP.md](docs/SETUP.md) for full instructions and troubleshooting.
+
+Demo accounts (seeded in Phase 5, do not reuse in production):
+
+| Role | Username | Password |
+|---|---|---|
+| Admin | `admin` | `Admin@123` |
+| Faculty | `faculty1` | `Faculty@123` |
+| Student | `student1` | `Student@123` |
+
+Passwords are stored as salted PBKDF2 hashes, never as plain text.
+
+## Working rules
+
+1. **Follow the phase order.** Do not start a phase until the previous one builds, passes tests and is reviewed.
+2. **One source of truth per entity.** Indexes store IDs/references, never conflicting copies.
+3. **Layers stay separate.** Forms never parse CSV or run algorithms; services never touch controls.
+4. **Validate before saving.** Every mutation updates all affected indexes or rolls back.
+5. **Commit working code.** Never merge a branch that does not compile.
+6. **Document as you go.** Update the relevant `.md` file with any design or scope change.
+
+## Academic integrity
+
+All required data structures and algorithms must be written by the team. AI assistants may be used for guidance, review and boilerplate UI, but every member must be able to explain the code they submit and its complexity. See [docs/TEAM.md](docs/TEAM.md) and [AGENTS.md](AGENTS.md).
+
+## Source documents
+
+- `CampusConnect_Complete_Implementation_Blueprint.docx` — **authoritative scope and phase guide**
+- `CampusConnect_DSA_Project_Proposal.docx` — original proposal (superseded where it conflicts)

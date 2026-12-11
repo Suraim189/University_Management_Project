@@ -1,0 +1,299 @@
+# Architecture Decision Records
+
+Short, dated records of decisions that affect the whole project. Add a new record instead of silently changing an old one. When a decision is replaced, mark it **Superseded** and link the replacement.
+
+Status values: `Proposed` · `Accepted` · `Superseded` · `Rejected`.
+
+## Template
+
+```md
+## ADR-XXX — Title
+
+- **Date:** YYYY-MM-DD
+- **Status:** Proposed | Accepted | Superseded | Rejected
+- **Deciders:** names
+- **Supersedes:** ADR-YYY (if any)
+
+### Context
+What problem or choice prompted this?
+
+### Decision
+What was chosen?
+
+### Consequences
+Positive and negative effects, follow-up work.
+
+### Alternatives considered
+What else was evaluated and why it was not chosen.
+```
+
+---
+
+## ADR-001 — C# Windows Forms over C++ Qt
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** M. Umair, Suraim, Zain Ali
+- **Supersedes:** the C++/Qt statement in `CampusConnect_DSA_Project_Proposal.docx`
+
+### Context
+The original proposal named C++ with Qt Widgets. The implementation blueprint specifies C# with Windows Forms, a layered architecture and a 16-phase plan.
+
+### Decision
+Build CampusConnect in **C# with Windows Forms (.NET)**. The blueprint is authoritative; the proposal is historical context.
+
+### Consequences
+- All code, prompts and docs target C#/.NET.
+- Development and demos require Windows.
+- The Qt/C++ parts of the proposal are not implemented and must not be mixed in.
+
+### Alternatives considered
+- C++/Qt as originally proposed — rejected because the blueprint, phase plan and team agreement target C# WinForms.
+
+---
+
+## ADR-002 — CSV/text files instead of a database
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+The project must persist records but does not require a database server.
+
+### Decision
+Use one CSV file per entity under `Data/`, with RFC 4180 escaping and atomic writes. No database, no ORM.
+
+### Consequences
+- Simple to inspect, diff and demo.
+- We must implement safe parsing/writing and index rebuilding ourselves.
+- No concurrent multi-user editing; the app is single-user/desktop.
+- Large datasets are not a goal.
+
+### Alternatives considered
+- SQLite/MySQL — unnecessary complexity and outside the agreed scope.
+- Binary serialization — opaque and harder to debug.
+
+---
+
+## ADR-003 — Layered single application project
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+The blueprint defines `Forms`, `Models`, `DataStructures`, `Algorithms`, `Services`, `DataAccess`, `Utilities`, and `Tests`.
+
+### Decision
+Create one WinForms application project `CampusConnect` with folder-based layers, plus a separate test project. Revisit a `CampusConnect.Core` class library only if test tooling cannot reference the WinForms project cleanly.
+
+### Consequences
+- Matches the blueprint and keeps setup simple.
+- Layer discipline is enforced by review, not by the compiler.
+- Extracting `Core` later is possible without changing namespaces much.
+
+### Alternatives considered
+- Multiple projects per layer — cleaner enforcement but more setup overhead for a semester project.
+- One unstructured project — rejected; would blur layers and hurt the viva.
+
+---
+
+## ADR-004 — Hand-written DSA only
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+The course requires demonstrating custom implementations.
+
+### Decision
+Implement linked list, stack, queue, BST, heap, hash table and graph ourselves. Prohibit `List<T>`, `LinkedList<T>`, `Stack<T>`, `Queue<T>`, `Dictionary<,>`, `SortedDictionary<,>`, `PriorityQueue<T>`, `HashSet<T>`, `SortedSet<T>`, LINQ `OrderBy`, `Sort()`, `Array.Sort()` and `Array.BinarySearch` for required DSA.
+
+### Consequences
+- Every required topic is demonstrable.
+- More code and more tests; bugs are ours to fix.
+- Code reviews must actively check for prohibited usage.
+- Built-in collections may still be used for non-DSA plumbing only with team approval, documented here.
+
+### Alternatives considered
+- Built-ins for convenience — rejected; fails the assignment requirement.
+
+---
+
+## ADR-005 — PBKDF2 password hashing
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Seed accounts need authentication without storing plain-text passwords.
+
+### Decision
+Hash passwords with `Rfc2898DeriveBytes` (PBKDF2, SHA-256, per-user random salt, ≥ 100,000 iterations). Store as `iterations.salt.hash` (Base64) in `users.csv`.
+
+### Consequences
+- No plain-text passwords on disk.
+- Seed hashes must be generated with identical parameters on every machine.
+- Password reset means regenerating the hash; there is no recovery flow in scope.
+
+### Alternatives considered
+- Plain text — rejected.
+- Fast SHA-256 — rejected; not suitable for passwords.
+- External identity provider — out of scope.
+
+---
+
+## ADR-006 — One authoritative collection per entity
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Multiple structures (linked list, hash table, BST, heap, queue) need the same records.
+
+### Decision
+Each entity has one authoritative in-memory collection (a custom linked list). Other structures store IDs or references as indexes/views. Every mutation updates all affected indexes or rolls back.
+
+### Consequences
+- No conflicting copies or divergent data.
+- Services own the mutation sequence; forms never mutate collections directly.
+- Index synchronization is a primary review and test concern.
+
+### Alternatives considered
+- Independent copies per structure — rejected; causes stale/duplicate data.
+
+---
+
+## ADR-007 — Atomic CSV writes with backup
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+A crash or failed write must not destroy the last good data file.
+
+### Decision
+Write to `<file>.tmp`, flush/close, then replace the original; keep a `.bak` where practical. Validate before writing and surface failures as `StorageException`.
+
+### Consequences
+- More file operations and cleanup of temp files.
+- Slightly more complex `FileManager`.
+- Data loss risk is substantially reduced.
+
+### Alternatives considered
+- Direct overwrite — rejected; truncates the only good copy on failure.
+
+---
+
+## ADR-008 — Target framework
+
+- **Date:** 2026-12-11
+- **Status:** Proposed
+- **Deciders:** Team (confirm in Phase 1)
+
+### Context
+The blueprint says to select one supported .NET target and use it on all machines.
+
+### Decision (proposed)
+Use **.NET 8 (LTS), `net8.0-windows`**, with nullable reference types enabled and the latest C# language version supported by the SDK.
+
+### Consequences
+- Modern, supported, widely available.
+- Requires .NET 8 SDK/desktop runtime on every dev and presentation machine.
+- If a machine cannot install it, choose an older supported target together and update this ADR.
+
+### Alternatives considered
+- .NET Framework 4.8 — Windows-only but older tooling and language features.
+- .NET 9/10 — newer; confirm machine support before adopting.
+
+---
+
+## ADR-009 — Seed demo accounts for three roles
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+The demo and tests need predictable accounts.
+
+### Decision
+Seed one Admin (`admin`), one Faculty (`faculty1`) and one Student (`student1`) with documented demo passwords stored as PBKDF2 hashes.
+
+### Consequences
+- Easy demo and testing.
+- Credentials are public in the repo; acceptable for a course project, must be changed for any real use.
+
+### Alternatives considered
+- First-run registration — unnecessary scope.
+
+---
+
+## ADR-010 — Test framework and project placement
+
+- **Date:** 2026-12-11
+- **Status:** Proposed
+- **Deciders:** Team (confirm in Phase 3)
+
+### Context
+DSA and services need automated tests.
+
+### Decision (proposed)
+Use **xUnit** in `CampusConnect.Tests` targeting `net8.0-windows`, referencing the application project. If referencing WinForms causes issues, extract non-UI code to `CampusConnect.Core` (superseding ADR-003) rather than abandoning tests.
+
+### Consequences
+- Automated regression safety.
+- Possible extra project split.
+- CI (if added) must run on Windows.
+
+### Alternatives considered
+- NUnit/MSTest — also fine; pick one and stay consistent.
+- Manual testing only — rejected; too risky for the DSA surface area.
+
+---
+
+## ADR-011 — ID format
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Stable, readable IDs are needed for CSV, lookups and cross-references.
+
+### Decision
+Use a three-letter prefix plus a zero-padded sequence: `STU-0001`, `FAC-0001`, `DEP-0001`, `FCL-0001`, `RSV-0001`, `CMP-0001`, `EVT-0001`, `REG-0001`, `ACT-0001`, `LOC-0001`, `USR-0001`. IDs are never reused.
+
+### Consequences
+- Human-readable files and demos.
+- `IdGenerator` must track the highest sequence per entity on load.
+
+### Alternatives considered
+- GUIDs — safe but unreadable in reports and demos.
+
+---
+
+## ADR-012 — Waiting lists are strictly FCFS
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Reservations and events need a fair, explainable promotion rule.
+
+### Decision
+Waiting requests are ordered by creation timestamp, then ID. Promotions take the earliest eligible request and re-validate capacity/conflict before confirming.
+
+### Consequences
+- Simple to explain and test.
+- No priority/override except an explicitly logged admin action.
+- Timestamp ties are resolved deterministically by ID.
+
+### Alternatives considered
+- Priority-based waitlists — more complex and outside scope.

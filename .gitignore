@@ -1,0 +1,41 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+.vscode/
+*.swp
+
+# NuGet
+*.nupkg
+packages/
+!packages/build/
+
+# Runtime data safety nets (committed seed CSVs live in Data/)
+*.tmp
+*.bak
+Data/*.tmp
+Data/*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local notes / secrets
+.env
+*.local.md
+secrets/
