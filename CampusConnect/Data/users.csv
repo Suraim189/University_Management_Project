@@ -1,0 +1,4 @@
+UserId,Username,PasswordHash,Role,IsActive
+USR-0001,admin,100000.wfsG+OMmDbFrVqodyE/xag==.SzIFy5re5FKRKxUi0bSDn3zwTzlKQbqMLtv+jUebp2o=,Admin,true
+USR-0002,faculty1,100000.tKGAgZWGjej+oDsY1hR8XQ==.Qi5gj6SKkiYlW9K8+NpLG6acVsK6R3l3dXhEgMro+G8=,Faculty,true
+USR-0003,student1,100000.qY4AjdSceFflr6o4VbBopw==.k9q1hg3CxS+cpkxV+2NY5MuTva1ItpxrFbLSFn4lFws=,Student,true

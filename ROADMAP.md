@@ -14,7 +14,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 | 1 | Requirements, environment & solution setup | ✅ | Team | Blank app builds and launches |
 | 2 | Base models & validation | ✅ | M. Umair | Models compile, rules documented |
 | 3 | Custom DSA library | ✅ | Team | All structures pass tests |
-| 4 | File storage & startup loading | ⬜ | Zain Ali | Data survives restart |
+| 4 | File storage & startup loading | ✅ | Zain Ali | Data survives restart |
 | 5 | Login, authentication & roles | ⬜ | TBD | All three roles log in |
 | 6 | Dashboard & navigation shell | ⬜ | Zain Ali | Role-aware shell works |
 | 7 | Students, faculty & departments | ⬜ | M. Umair | CRUD + indexes synced |
@@ -75,6 +75,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 **Exit:** all tests pass; no prohibited built-in collection or sort/search is used (code review).
 
 ### Phase 4 — File storage & startup loading
+**Status:** ✅ Complete (2026-12-18) — repositories, RFC 4180 CSV, atomic writes + `.bak`, startup load, indexes, seed data and 37 tests.
 **Goal:** durable CSV persistence with safe I/O.
 
 - Repository interfaces/classes and `FileManager`.

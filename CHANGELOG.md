@@ -5,8 +5,25 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 ## [Unreleased]
 
 ### Planned
-- Phase 4: CSV persistence and startup index rebuild.
-- Phases 5–16: authentication, dashboard, modules, integration, testing and demo.
+- Phase 5: login, authentication, PBKDF2 password hashing and role sessions.
+- Phases 6–16: dashboard, modules, integration, testing and demo.
+
+## [0.4.0] — 2026-12-18
+
+### Added
+- `CsvText` — RFC 4180 escaping and parser supporting quoted commas, quotes and line breaks.
+- `FileManager` — atomic CSV writes through `.tmp` and `File.Replace` with `.bak` backup.
+- `CsvTable`, `CsvFile`, `CsvRow` — table reading/writing and invariant parsing for ints, doubles, booleans, enums and ISO 8601 dates.
+- 12 entity repositories under `CampusConnect/DataAccess/`.
+- `CampusDataStore` — authoritative linked lists, hash-table indexes, BST indexes, startup loading, save-all and index rebuild.
+- `StorageException` for readable persistence errors.
+- Seed `CampusConnect/Data/*.csv` files for all 12 entities with PBKDF2 password hashes.
+- 37 tests covering CSV escaping/parsing, atomic writes, `.bak`, missing/malformed/invalid files, duplicate keys and full round-trip persistence.
+- Beginner-friendly coding rules for AI assistants in `AGENTS.md` and `docs/AI_WORKFLOW.md`.
+
+### Changed
+- `Program.cs` loads CSV data on startup and `StartupForm` shows a storage summary.
+- `ROADMAP.md`, `docs/PHASE_LOG.md`, `DATA_MODEL.md`, `docs/SETUP.md` and `README.md` updated for Phase 4.
 
 ## [0.3.0] — 2026-12-11
 

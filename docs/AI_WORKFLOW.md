@@ -10,6 +10,28 @@ The blueprint is designed to be fed to an AI assistant **one phase or one class 
 - Paste existing code instead of letting the assistant guess it.
 - Reject any output that uses prohibited built-in collections for required DSA.
 - Keep the assistant's output in the agreed layers and namespaces.
+- Require **beginner-friendly code**: clear, explicit and a little longer instead of short and clever. See the mandatory rules in [AGENTS.md](../AGENTS.md#beginner-friendly-code-rules-mandatory-for-ai-generated-code).
+
+## Beginner-friendly output rules
+
+Paste these into any prompt, or refer to the section in `AGENTS.md`:
+
+```text
+Write code that a first-year student can trace line by line.
+- Prefer explicit loops and if statements over one-liners, nested ternaries or LINQ.
+- Use more lines when that makes each step readable; one statement per line.
+- Split long methods into small helpers with plain English names (LoadUsers, ParseRow).
+- Use explicit types and descriptive names. Avoid abbreviations.
+- Add an XML doc comment on every public class/method and a short "why" comment on
+  escaping, parsing, atomic writes and indexes. Explain new C# syntax the first time it appears.
+- Keep nesting shallow with guard clauses and early continue.
+- Do not invent generic base classes, interfaces, delegates or factories; simple duplicated
+  code is acceptable for this course project.
+- Error messages must say what failed, which file/field/value was involved and what to do next.
+- Tests use Arrange-Act-Assert, one behaviour per test, and readable names like
+  Method_Scenario_ExpectedResult.
+- Custom DSA classes must still be used instead of built-in collections.
+```
 
 ## Context pack for every request
 
@@ -116,6 +138,7 @@ List gaps with file names and a minimal fix for each.
 - [ ] Validation, authorization, error handling present.
 - [ ] All indexes updated on mutation, rollback on failure.
 - [ ] Edge cases covered and tests included.
+- [ ] Code is beginner-friendly: explicit loops, clear names, small methods, helpful comments.
 - [ ] Docs updated.
 - [ ] Limitations stated honestly.
 

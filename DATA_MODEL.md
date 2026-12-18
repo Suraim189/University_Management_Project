@@ -294,6 +294,8 @@ At startup, after loading the authoritative linked list per entity:
 
 After every mutation, update the linked list plus all affected indexes. See [ARCHITECTURE.md](ARCHITECTURE.md#in-memory-index-synchronization).
 
+> **Phase 4 status (2026-12-18):** `DataAccess/CampusDataStore` implements all entity files, the five hash-table indexes and the two BST indexes listed above. Sorted reservation trees, the complaint max heap and reservation/event waitlist queues are derived views with business rules, so they are built by their services in Phases 8–10 instead of at startup.
+
 ## Deletion and referential integrity
 
 | Action | Policy |

@@ -132,6 +132,19 @@ Never leave a half-updated index. Services must expose a single method per mutat
 - Keep a `.bak` of the previous file when practical.
 - Full schema in [DATA_MODEL.md](DATA_MODEL.md).
 
+Phase 4 implementation (2026-12-18):
+
+| Class | File | Responsibility |
+|---|---|---|
+| `FileManager` | `DataAccess/FileManager.cs` | missing-folder/file creation, safe read, atomic write + `.bak` |
+| `CsvText` | `Utilities/CsvText.cs` | RFC 4180 escape, format and character-by-character parse |
+| `CsvTable`, `CsvFile`, `CsvRow` | `DataAccess/` | table object, file read/write, invariant field conversions |
+| 12 `*Repository` classes | `DataAccess/` | one CSV file per entity, skip-and-count malformed rows |
+| `CampusDataStore` | `DataAccess/CampusDataStore.cs` | authoritative lists, hash/BST indexes, `Load`, `Reload`, `SaveAll`, `RebuildIndexes` |
+| `StorageException` | `Utilities/StorageException.cs` | readable read/write failure shown by the UI |
+
+At startup `Program` calls `CampusDataStore.Load(AppContext.BaseDirectory/Data)`. A missing file is created with its header row. A broken file is reported in `Warnings`; the remaining files still load. Services will own mutation transactions and rollback in later phases.
+
 ## Security
 
 - Passwords hashed with PBKDF2 (`Rfc2898DeriveBytes`, SHA-256, per-user salt, ≥ 100,000 iterations); format `iterations.salt.hash` in Base64.

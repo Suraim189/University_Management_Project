@@ -15,8 +15,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Update="Data\**\*" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="Resources\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Data/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Resources/**/*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

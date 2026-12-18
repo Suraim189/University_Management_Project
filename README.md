@@ -4,7 +4,7 @@
 
 CampusConnect is a desktop application that brings university services into one interconnected system: people and departments, facilities and reservations, complaints, events, campus navigation, reports, and a DSA demonstration lab. The point is not to build isolated algorithm demos — every required data structure is used in a real workflow.
 
-> **Current state:** Phases 1–3 complete. The solution skeleton, all entity models/enums, the validation helper and the full custom DSA library are implemented and build cleanly with 83 passing tests. Phase 4 (CSV persistence) is next. See [ROADMAP.md](ROADMAP.md).
+> **Current state:** Phases 1–4 complete. The solution skeleton, all entity models/enums, validation helper, full custom DSA library and CSV file storage with startup loading are implemented and build cleanly with 120 passing tests. Phase 5 (login, authentication & roles) is next. See [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -23,9 +23,9 @@ The original proposal mentioned C++ with Qt. The **C# WinForms blueprint superse
 
 ## Current build
 
-The Phase 1 startup form, running on .NET 8 / Windows Forms:
+The startup form after Phase 4, showing the CSV data load summary:
 
-![CampusConnect Phase 1 startup form](docs/screenshots/phase1-startup.png)
+![CampusConnect startup form with Phase 4 data summary](docs/screenshots/phase4-startup.png)
 
 ## Features
 

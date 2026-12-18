@@ -46,20 +46,22 @@ Expected result in Phase 1: an empty form launches. Later phases open `LoginForm
 dotnet test
 ```
 
-The test project (`CampusConnect.Tests`) already exists with the Phase 2 model/validation tests. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
+The test project (`CampusConnect.Tests`) contains model/validation tests (Phase 2), DSA tests (Phase 3) and CSV/storage tests (Phase 4) — **120 tests** in total. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
 
 ## Data files
 
-- CSV files live in `Data/` next to the executable / project.
-- Seed data is committed; the app creates missing files on first run.
+- Source files live in `CampusConnect/Data/*.csv`; the project copies them next to the executable (`bin/.../Data/`).
+- The app uses `Path.Combine(AppContext.BaseDirectory, "Data")` at startup.
+- Seed data is committed (see [SEED_DATA.md](SEED_DATA.md) for the contents and demo accounts).
+- The app creates missing folders/files with header rows on first run.
+- Saves are atomic: `file.tmp` → flush → replace, keeping the previous file as `file.bak`.
 - To reset local test data to the committed seed:
 
 ```powershell
-git checkout -- Data/
+git checkout -- CampusConnect/Data/
 ```
 
-- Back up or copy `Data/` before destructive demo tests.
-- If the app writes to `bin/.../Data`, confirm the copy behavior in Phase 4 (prefer one canonical `Data/` path resolved at startup).
+- Back up or copy `CampusConnect/Data/` before destructive demo tests.
 
 ## Demo credentials
 

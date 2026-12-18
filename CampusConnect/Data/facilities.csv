@@ -1,0 +1,4 @@
+FacilityId,Name,Type,LocationId,Capacity,IsActive
+FCL-0001,CS Lab 1,Lab,LOC-0001,40,true
+FCL-0002,Seminar Hall,Seminar Hall,LOC-0002,120,true
+FCL-0003,Classroom A,Classroom,LOC-0001,60,true

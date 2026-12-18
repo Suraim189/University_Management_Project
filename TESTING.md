@@ -91,6 +91,8 @@ If the WinForms project cannot be referenced cleanly by the test runner, extract
 
 ## Persistence and failure cases
 
+> **Implemented and green (Phase 4):** 37 automated tests cover CSV escaping/parsing, atomic writes, `.bak` backups, missing files, malformed rows, invalid CSV text, duplicate index keys and round-trip persistence for all 12 entities (`CsvTextTests`, `FileManagerTests`, `CsvRowTests`, `CampusDataStoreTests`).
+
 - Text containing `,`, `"`, CR/LF round-trips correctly.
 - A row with too few/many columns is skipped and counted; the app still starts.
 - Missing `Data/` or a missing file is created or handled without crashing.

@@ -4,9 +4,10 @@ Instructions for AI coding assistants (and humans acting as one) working on Camp
 
 ## Repository state
 
-- **Phases 1–2 are implemented:** solution/project skeleton, startup form, all entity models/enums, validation helper and xUnit tests.
+- **Phases 1–3 are implemented:** solution/project skeleton, startup form, all entity models/enums, validation helper, the full custom DSA library and 83 xUnit tests.
+- **Phase 4 is implemented:** CSV storage (`DataAccess/`), RFC 4180-safe reader/writer, atomic writes + `.bak`, startup loading (`Program.cs`), seed `Data/*.csv` and 37 more tests (120 total).
 - `dotnet build` succeeds. `dotnet test` must run on Windows (the test project targets `net8.0-windows`).
-- Implementation continues at **Phase 3 (custom DSA library)** in [ROADMAP.md](ROADMAP.md).
+- Implementation continues at **Phase 5 (login, authentication & roles)** in [ROADMAP.md](ROADMAP.md).
 - Do not invent existing files or commands. If a dependency file is missing, ask for it or generate it explicitly as part of the requested task.
 
 ## Source of truth
@@ -55,6 +56,24 @@ If a requested change contradicts the blueprint, say so, explain the impact, and
 - Document complexity on public DSA methods.
 - Return safe copies/read-only views, never internal nodes or mutable arrays.
 - Keep interfaces small and stable; coordinate shared model changes with the team.
+
+### Beginner-friendly code rules (mandatory for AI-generated code)
+
+These rules override the urge to write short or clever code. CampusConnect is a course project that every teammate must be able to explain in the viva.
+
+1. **Clarity over cleverness.** Write code a first-year student can trace line by line. Prefer explicit `for` loops and `if` statements over one-liners, nested ternaries, LINQ, recursion tricks or reflection.
+2. **Write more lines, not denser lines.** Put one statement per line. Split methods that grow past about 40 lines into small helpers with plain names (`LoadUsers`, `ParseRow`, `AddRange`).
+3. **Name things fully.** Use descriptive English names; avoid abbreviations except `Id`, `Csv` and similar. Use explicit types (`User user = ...`) instead of `var` in teaching code.
+4. **Explain the non-obvious.** Every public class and method gets an XML doc comment. Add a short comment above escaping, date parsing, atomic writes, index rebuilds and any bit of syntax a beginner may not know the first time it appears in a file. Comments explain *why*, not "increment i".
+5. **Keep control flow flat.** Use guard clauses at the top of a method, prefer `continue` in row loops, and avoid more than three levels of nesting.
+6. **Do not invent abstractions.** No generic base classes, interfaces, delegates, extension methods or factories unless the blueprint asks for them or they remove real duplication. Two similar simple methods are better than one hard-to-read clever one.
+7. **No magic values.** Repeated values (file names, headers, formats, limits) live in named constants. In a short CSV reader, literal column indexes are acceptable when the header array is right above the code.
+8. **Fail loudly and clearly.** Error messages say what failed, which file/field/value was involved, and what the user or developer can do. Catch only expected exception types; clean up in `finally`; never swallow an error silently.
+9. **Readable tests.** Use Arrange–Act–Assert with a blank line between parts. One behaviour per test. Name tests `Thing_Scenario_ExpectedResult`. Test names and failure messages must be understandable without reading the production code.
+10. **Use the project's custom structures.** Even when a built-in collection looks simpler, use `CustomLinkedList<T>`, `CustomHashTable<,>` and friends for project data. Built-ins are only allowed for plumbing as described in [DSA_GUIDE.md](DSA_GUIDE.md).
+11. **Teach the language.** When introducing a C# feature that has not appeared in the project yet (pattern matching, `File.Replace`, tuple deconstruction, etc.), add a one-line comment or a short note in the phase log explaining it.
+
+If a rule conflicts with making something work, prefer the readable solution and record the trade-off in [docs/PHASE_LOG.md](docs/PHASE_LOG.md).
 
 ## Build/test commands
 
