@@ -30,6 +30,8 @@ public partial class MainDashboard : Form
     private readonly StudentService _studentService;
     private readonly FacultyService _facultyService;
     private readonly DepartmentService _departmentService;
+    private readonly FacilityService _facilityService;
+    private readonly ReservationService _reservationService;
     private readonly LoginSession _session;
     private ModuleInfo[] _moduleInfos = Array.Empty<ModuleInfo>();
     private Control? _currentView;
@@ -41,6 +43,8 @@ public partial class MainDashboard : Form
         StudentService studentService,
         FacultyService facultyService,
         DepartmentService departmentService,
+        FacilityService facilityService,
+        ReservationService reservationService,
         LoginSession session)
     {
         if (authenticationService is null)
@@ -68,6 +72,16 @@ public partial class MainDashboard : Form
             throw new ArgumentNullException(nameof(departmentService));
         }
 
+        if (facilityService is null)
+        {
+            throw new ArgumentNullException(nameof(facilityService));
+        }
+
+        if (reservationService is null)
+        {
+            throw new ArgumentNullException(nameof(reservationService));
+        }
+
         if (session is null)
         {
             throw new ArgumentNullException(nameof(session));
@@ -78,6 +92,8 @@ public partial class MainDashboard : Form
         _studentService = studentService;
         _facultyService = facultyService;
         _departmentService = departmentService;
+        _facilityService = facilityService;
+        _reservationService = reservationService;
         _session = session;
 
         InitializeComponent();
@@ -487,6 +503,21 @@ public partial class MainDashboard : Form
                     _session);
                 departmentForm.DataChanged += ModuleView_DataChanged;
                 ShowView(departmentForm);
+                return;
+            case ModuleKey.Facilities:
+                FacilityForm facilityForm = new FacilityForm(
+                    _facilityService,
+                    _session);
+                facilityForm.DataChanged += ModuleView_DataChanged;
+                ShowView(facilityForm);
+                return;
+            case ModuleKey.Reservations:
+                ReservationForm reservationForm = new ReservationForm(
+                    _reservationService,
+                    _facilityService,
+                    _session);
+                reservationForm.DataChanged += ModuleView_DataChanged;
+                ShowView(reservationForm);
                 return;
         }
 

@@ -44,12 +44,16 @@ internal static class Program
         StudentService studentService = new StudentService(store, authorizationService);
         FacultyService facultyService = new FacultyService(store, authorizationService);
         DepartmentService departmentService = new DepartmentService(store, authorizationService);
+        FacilityService facilityService = new FacilityService(store, authorizationService);
+        ReservationService reservationService = new ReservationService(store, authorizationService);
         LoginForm loginForm = new LoginForm(
             authenticationService,
             dashboardService,
             studentService,
             facultyService,
-            departmentService);
+            departmentService,
+            facilityService,
+            reservationService);
         loginForm.ShowStartupStatus(loadError, store.Warnings);
 
         Application.Run(loginForm);

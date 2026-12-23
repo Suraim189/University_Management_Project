@@ -34,6 +34,8 @@ public partial class LoginForm : Form
     private readonly StudentService _studentService;
     private readonly FacultyService _facultyService;
     private readonly DepartmentService _departmentService;
+    private readonly FacilityService _facilityService;
+    private readonly ReservationService _reservationService;
     private MainDashboard? _mainDashboard;
 
     public LoginForm(
@@ -41,7 +43,9 @@ public partial class LoginForm : Form
         DashboardService dashboardService,
         StudentService studentService,
         FacultyService facultyService,
-        DepartmentService departmentService)
+        DepartmentService departmentService,
+        FacilityService facilityService,
+        ReservationService reservationService)
     {
         if (authenticationService is null)
         {
@@ -68,11 +72,23 @@ public partial class LoginForm : Form
             throw new ArgumentNullException(nameof(departmentService));
         }
 
+        if (facilityService is null)
+        {
+            throw new ArgumentNullException(nameof(facilityService));
+        }
+
+        if (reservationService is null)
+        {
+            throw new ArgumentNullException(nameof(reservationService));
+        }
+
         _authenticationService = authenticationService;
         _dashboardService = dashboardService;
         _studentService = studentService;
         _facultyService = facultyService;
         _departmentService = departmentService;
+        _facilityService = facilityService;
+        _reservationService = reservationService;
         InitializeComponent();
         UpdatePasswordToggle();
         UpdateLoginRowPosition();
@@ -280,6 +296,8 @@ public partial class LoginForm : Form
             _studentService,
             _facultyService,
             _departmentService,
+            _facilityService,
+            _reservationService,
             session);
         _mainDashboard.FormClosed += MainDashboard_FormClosed;
         _mainDashboard.Show();
