@@ -165,8 +165,15 @@ public sealed class CampusDataStoreTests
             Assert.True(store.FacultyById.TryGet("FAC-0001", out Faculty faculty));
             Assert.Equal("Ayesha Khan", faculty.FullName);
 
+            Assert.True(store.FacilitiesById.TryGet("FCL-0001", out Facility facility));
+            Assert.Equal("CS Lab 1", facility.Name);
+            Assert.True(store.FacilitiesByName.TryGet("cs lab 1", out Facility namedFacility));
+            Assert.Equal("FCL-0001", namedFacility.FacilityId);
+            Assert.True(store.FacilityNames.Contains("CS Lab 1"));
+
             Assert.True(store.ReservationsById.TryGet("RSV-0001", out Reservation reservation));
             Assert.Equal("FCL-0001", reservation.FacilityId);
+            Assert.True(store.ReservationsByStartTime.Contains(reservation));
 
             Assert.True(store.ComplaintsById.TryGet("CMP-0001", out Complaint complaint));
             Assert.Equal("Electrical", complaint.Category);

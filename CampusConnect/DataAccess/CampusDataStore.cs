@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CampusConnect.DataStructures;
 using CampusConnect.Models;
 using CampusConnect.Utilities;
@@ -82,6 +83,12 @@ public sealed class CampusDataStore
     public CustomHashTable<string, Department> DepartmentsByName { get; private set; } =
         new CustomHashTable<string, Department>(comparer: StringComparer.OrdinalIgnoreCase);
 
+    public CustomHashTable<string, Facility> FacilitiesById { get; private set; } =
+        new CustomHashTable<string, Facility>();
+
+    public CustomHashTable<string, Facility> FacilitiesByName { get; private set; } =
+        new CustomHashTable<string, Facility>(comparer: StringComparer.OrdinalIgnoreCase);
+
     public CustomHashTable<string, Reservation> ReservationsById { get; private set; } =
         new CustomHashTable<string, Reservation>();
 
@@ -95,6 +102,12 @@ public sealed class CampusDataStore
 
     public CustomBST<string> DepartmentNames { get; private set; } =
         new CustomBST<string>(StringComparer.OrdinalIgnoreCase);
+
+    public CustomBST<string> FacilityNames { get; private set; } =
+        new CustomBST<string>(StringComparer.OrdinalIgnoreCase);
+
+    public CustomBST<Reservation> ReservationsByStartTime { get; private set; } =
+        new CustomBST<Reservation>(new ReservationStartTimeComparer());
 
     /// <summary>Total rows skipped across all files during the last load.</summary>
     public int SkippedRowCount { get; private set; }
@@ -228,11 +241,17 @@ public sealed class CampusDataStore
         DepartmentsById = new CustomHashTable<string, Department>();
         DepartmentsByName = new CustomHashTable<string, Department>(
             comparer: StringComparer.OrdinalIgnoreCase);
+        FacilitiesById = new CustomHashTable<string, Facility>();
+        FacilitiesByName = new CustomHashTable<string, Facility>(
+            comparer: StringComparer.OrdinalIgnoreCase);
         ReservationsById = new CustomHashTable<string, Reservation>();
         ComplaintsById = new CustomHashTable<string, Complaint>();
         StudentRegistrationNumbers = new CustomBST<string>();
         FacultyIds = new CustomBST<string>();
         DepartmentNames = new CustomBST<string>(StringComparer.OrdinalIgnoreCase);
+        FacilityNames = new CustomBST<string>(StringComparer.OrdinalIgnoreCase);
+        ReservationsByStartTime = new CustomBST<Reservation>(
+            new ReservationStartTimeComparer());
 
         int duplicateKeys = 0;
 
@@ -409,6 +428,49 @@ public sealed class CampusDataStore
             }
         }
 
+        Facility[] facilities = Facilities.ToArray();
+
+        for (int i = 0; i < facilities.Length; i++)
+        {
+            string facilityId = facilities[i].FacilityId.Trim();
+
+            if (facilityId.Length == 0)
+            {
+                continue;
+            }
+
+            if (FacilitiesById.ContainsKey(facilityId))
+            {
+                duplicateKeys++;
+                continue;
+            }
+
+            FacilitiesById.Add(facilityId, facilities[i]);
+        }
+
+        for (int i = 0; i < facilities.Length; i++)
+        {
+            string nameKey = facilities[i].Name.Trim();
+
+            if (nameKey.Length == 0)
+            {
+                continue;
+            }
+
+            if (FacilitiesByName.ContainsKey(nameKey))
+            {
+                duplicateKeys++;
+                continue;
+            }
+
+            FacilitiesByName.Add(nameKey, facilities[i]);
+
+            if (!FacilityNames.Insert(nameKey))
+            {
+                duplicateKeys++;
+            }
+        }
+
         Reservation[] reservations = Reservations.ToArray();
 
         for (int i = 0; i < reservations.Length; i++)
@@ -427,6 +489,12 @@ public sealed class CampusDataStore
             }
 
             ReservationsById.Add(key, reservations[i]);
+
+            // The BST orders reservations by start time then ID for date views.
+            if (!ReservationsByStartTime.Insert(reservations[i]))
+            {
+                duplicateKeys++;
+            }
         }
 
         Complaint[] complaints = Complaints.ToArray();
@@ -653,6 +721,40 @@ public sealed class CampusDataStore
         for (int i = 0; i < items.Length; i++)
         {
             target.AddLast(items[i]);
+        }
+    }
+
+    /// <summary>
+    /// Orders reservations by start time and then reservation ID so equal
+    /// start times still have a deterministic position in the BST.
+    /// </summary>
+    private sealed class ReservationStartTimeComparer : IComparer<Reservation>
+    {
+        public int Compare(Reservation? first, Reservation? second)
+        {
+            if (ReferenceEquals(first, second))
+            {
+                return 0;
+            }
+
+            if (first is null)
+            {
+                return 1;
+            }
+
+            if (second is null)
+            {
+                return -1;
+            }
+
+            int byStart = first.StartTime.CompareTo(second.StartTime);
+
+            if (byStart != 0)
+            {
+                return byStart;
+            }
+
+            return string.CompareOrdinal(first.ReservationId, second.ReservationId);
         }
     }
 }
