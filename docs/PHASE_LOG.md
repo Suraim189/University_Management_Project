@@ -11,10 +11,9 @@ Running record of completed phases. Update at every gate: what was done, files a
 | 2026-12-11 | 2 — Models | ✅ | Implemented 12 entities, 6 enums, `ValidationHelper`/`ValidationException`, xUnit test project | `dotnet build` clean; 32/32 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once |
 | 2026-12-11 | 3 — DSA library | ✅ | Implemented 8 custom structures, 5 sorts, 2 searches, DFS/Dijkstra/Prim; 51 new xUnit tests | `dotnet build` → 0 warnings, 0 errors; 83/83 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once |
 | 2026-12-18 | 4 — File storage & startup loading | ✅ | Implemented 12 CSV repositories, RFC 4180 parser/writer, atomic `.tmp`→replace + `.bak`, `CampusDataStore` with hash/BST indexes, seed CSV files, startup loading; 37 new tests | `dotnet build` → 0 warnings, 0 errors; 120/120 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once |
-| | 4 — Storage | ⬜ | | | |
-| | 5 — Auth | ⬜ | | | |
-| | 6 — Dashboard | ⬜ | | | |
-| | 7 — People | ⬜ | | | |
+| 2026-12-18 | 5 — Login, authentication & roles | ✅ | Implemented PBKDF2 hashing, user lookup, login/session/authorization services, LoginForm, temporary SessionForm and login activity logging; 55 new tests | `dotnet build` → 0 warnings, 0 errors; 175/175 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once; Phase 6 replaces SessionForm with MainDashboard |
+| 2026-12-20 | 6 — Dashboard & navigation shell | ✅ | Implemented custom `Forms/UI/` design system, redesigned `LoginForm`, role-aware `MainDashboard`, `DashboardService`/`DashboardSummary`, `DashboardHomeView`, `ModulePlaceholderView` and 11 tests; removed `SessionForm` | `dotnet build` → 0 warnings, 0 errors; 186/186 tests pass (net8.0 core harness, repeated runs) | Run `dotnet test` on Windows once; modules scheduled for Phases 7–13 show placeholders; interactive mouse/keyboard check under Wine limited |
+| 2026-12-23 | 7 — Students, faculty & departments | ✅ | Implemented `StudentService`, `FacultyService`, `DepartmentService`, typed exceptions, `ActivityLogger`, expanded people/department indexes, real `StudentForm`/`FacultyForm`/`DepartmentForm` modules with membership view and 48 tests | `dotnet build` → 0 warnings, 0 errors; 234/234 tests pass (`net8.0` core harness) | Run `dotnet test` on Windows once; WinForms interactive automation under Wine limited; student/faculty status lives in `users.csv` |
 | | 8 — Reservations | ⬜ | | | |
 | | 9 — Complaints | ⬜ | | | |
 | | 10 — Events | ⬜ | | | |
@@ -81,7 +80,97 @@ Running record of completed phases. Update at every gate: what was done, files a
 - **Follow-up:** run `dotnet test` on Windows; Phase 5 adds `LoginForm`, `AuthenticationService`, `PasswordHasher` and session roles. Services must own the mutation → index update → atomic save → rollback sequence.
 - **Exit condition:** restart preserves data; missing files do not crash; indexes rebuild at startup. ✅
 
-## Entry template
+### Phase 5 — Login, authentication & roles
+- **Date:** 2026-12-18
+- **Status:** ✅ done
+- **Added:**
+  - `Utilities/PasswordHasher.cs` — PBKDF2-HMAC-SHA256 (`Rfc2898DeriveBytes.Pbkdf2`), random 16-byte salt, 32-byte key, 100,000 iterations, `iterations.salt.hash` Base64 format and fixed-time verification.
+  - `Utilities/AuthorizationException.cs` — typed service-level access denial.
+  - `Utilities/UsernameNormalizer.cs` — trim + invariant lowercase lookup key; original spelling is kept for display.
+  - `Utilities/IdGenerator.cs` — next-zero-padded-ID helper (e.g., `ACT-0002`) used for login activity.
+  - `Services/LoginSession.cs` — immutable session with `UserId`, `Username`, `Role`, `DisplayName`, `SignedInAt`; never contains password data.
+  - `Services/LoginResult.cs` — success/session or generic failure message result.
+  - `Services/AuthenticationService.cs` — user hash-table lookup, active-account check, PBKDF2 verification, generic failure messages, login activity append/save with rollback, current-session storage and logout.
+  - `Services/AuthorizationService.cs` — `RequireAuthenticated`, `RequireRole` and `RequireAnyRole` checks for every future service.
+  - `Forms/LoginForm.cs` + `.Designer.cs` — username, masked password, show/hide checkbox, Login, Exit, generic error label, startup data status and focus/Enter/Esc behavior.
+  - `Forms/SessionForm.cs` + `.Designer.cs` — temporary post-login window showing display name, role and user ID with Log out; Phase 6 replaces it with `MainDashboard`.
+  - `CampusConnect.Tests/PasswordHasherTests.cs` (15 cases), `IdGeneratorTests.cs` (6), `UsernameNormalizerTests.cs` (6), `AuthorizationServiceTests.cs` (13), `AuthenticationServiceTests.cs` (15) — 55 new cases.
+  - `docs/screenshots/phase5-login.png` — rendered login form.
+- **Changed:**
+  - `Program.cs` now loads `CampusDataStore`, creates `AuthenticationService` and runs `LoginForm` instead of `StartupForm`; startup load warnings/errors are shown in the form's status area.
+  - `DataAccess/CampusDataStore.cs` indexes users by normalized lowercase username (case-insensitive login); the stored username casing is preserved.
+  - Docs updated: `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `MODULES.md`, `TESTING.md`, `README.md`, `CHANGELOG.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/DECISIONS.md` (ADR-014).
+- **Verification:** `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. Full suite → 175 passed, 0 failed (120 previous + 55 new) through the `net8.0` harness. Seed demo accounts `admin`/`Admin@123`, `faculty1`/`Faculty@123`, `student1`/`Student@123` verified against committed hashes by `SeedData_AllDemoAccounts_CanLogin`. Visual check: published `win-x64` build launched under Wine and displayed the login form with "Data loaded" status (see `docs/screenshots/phase5-login.png`).
+- **Implementation notes:**
+  - Unknown username, inactive account and wrong password all return the same `"Invalid username or password."` message; blank fields return `"Enter your username and password."`.
+  - Admin display name falls back to the stored username; Student/Faculty display names come from their profile `FullName` joined by `UserId` (fallback username).
+  - Successful login appends a `Login` activity (no password in description) and saves `activities.csv` atomically; if the save fails the appended activity is removed and login fails with `StorageException`.
+  - Authorization checks throw `AuthorizationException` from services; `LoginForm` only hides session navigation for Phase 6 later.
+  - `StartupForm` files remain in the repo as historical Phase 1/4 UI but are no longer launched.
+  - WinForms keyboard automation under Wine did not target the form reliably on this Linux host; interactive form behavior is covered by service tests, and a manual Windows run is still part of the checklist.
+- **Follow-up:** run `dotnet test` on Windows; Phase 6 replaces `SessionForm` with the role-aware `MainDashboard` and adds `DashboardService`.
+- **Exit condition:** valid logins work for all three roles; invalid/inactive users are rejected with a generic message; role checks are enforced in services. ✅
+
+### Phase 6 — Dashboard & navigation shell
+- **Date:** 2026-12-20
+- **Status:** ✅ done
+- **Added:**
+  - `Forms/UI/Theme.cs`, `Icons.cs` (with `IconKind`) — shared colours, fonts, rounded rectangle helpers, GDI+ vector icons and initials helper.
+  - `Forms/UI/` custom-painted controls — `RoundedButton`, `IconButton`, `RoundedTextBox`, `CardPanel`, `GradientPanel`, `NavButton`, `StatCard`, `PillLabel`, `AvatarBadge`, `ToggleSwitch`, `MessageBanner`.
+  - `Services/DashboardSummary.cs` — point-in-time counts for the dashboard.
+  - `Services/DashboardService.cs` — `GetSummary` (O(n)) and `GetRecentActivity` (newest first via `SortAlgorithms.MergeSort`, ActivityId tie-break); both require an authenticated session through `AuthorizationService`.
+  - `Forms/MainDashboard.cs` + `.Designer.cs` — role-aware shell with sidebar, header, footer, user card, logout, Refresh and a single content host.
+  - `Forms/Views/DashboardHomeView.cs` — greeting banner, six live statistic cards, recent activity rows and storage snapshot; adapts bottom-card height to the window so the default layout fits without a scrollbar.
+  - `Forms/Views/ModulePlaceholderView.cs` — honest placeholder for Phases 7–13 modules listing the scheduled phase and planned capabilities.
+  - `CampusConnect.Tests/DashboardServiceTests.cs` — 11 cases covering null guards, session requirement for all roles, empty/live counts, eligible states, list mutation updates, recent activity ordering/ties/limits and empty activity.
+  - `docs/screenshots/phase6-login.png`, `phase6-dashboard.png`, `phase6-student-dashboard.png` — visual checks of login, admin shell and student role-filtered navigation.
+- **Changed:**
+  - `Forms/LoginForm.cs` + `.Designer.cs` — redesigned borderless split-screen login with brand panel, custom close/minimize controls, password reveal, show-password toggle, inline error banner, demo-account fill buttons and startup status; successful login opens `MainDashboard` and logout re-shows the form.
+  - `Program.cs` — creates `AuthorizationService` and `DashboardService` and passes both to `LoginForm`.
+  - `CampusConnect.Tests/CampusDataStoreTests.cs` — `DuplicateIndexKeys_AreIgnoredAndCounted` now checks the stored value with `UsersByUsername.TryGet` instead of assuming hash-table enumeration order.
+  - Removed `Forms/SessionForm.cs` + `.Designer.cs`; replaced by `MainDashboard`.
+  - Docs updated: `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `MODULES.md`, `TESTING.md`, `README.md`, `CHANGELOG.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/DECISIONS.md` (ADR-015) and this log.
+- **Verification:** `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. Full suite → 186 passed, 0 failed (175 previous + 11 new) through the `net8.0` core harness; repeated runs stayed 186/186 after fixing the hash-order-dependent seed test assertion. Visual checks under Wine via published preview hosts: redesigned login rendered cleanly; admin dashboard showed seed counts 1 student, 1 faculty, 3/3 active facilities, 1 reservation today, 2 open complaints, 1 upcoming event, 19 records and recent login activity; student dashboard hid Students/Faculty/Departments/Facilities/Reports and showed Suraim Ahmad / Student. `dotnet test` still needs a final run on Windows because the test project targets `net8.0-windows`.
+- **Implementation notes:**
+  - Role visibility in `MainDashboard`: all roles see Dashboard, Reservations, Complaints, Events, Campus Navigation and DSA Lab; Admin/Faculty add Students, Faculty, Departments and Reports; Admin adds Facilities. Services stay authoritative.
+  - `RoundedButton` clears the full client area with the nearest solid parent colour inside `OnPaint` because `ButtonBase` marks the control opaque; this removed stale blue double-buffer corners under Wine. `OnPaintBackground` performs the same clear for hosts that call it.
+  - `DashboardHomeView` uses guard flags (`_isReady`) because child fields are not ready while the constructor lays out controls; bottom card height is clamped between 280 px and 360 px.
+  - No DSA or business algorithm was added to Forms; `DashboardService` reuses the existing `SortAlgorithms.MergeSort`.
+  - WinForms mouse/keyboard automation under Wine remained unreliable, so click-through (typing credentials, clicking nav items, logout) is covered by service tests and visual/structural checks; a manual Windows smoke test is still required.
+- **Follow-up:** run `dotnet test` and the first-run checklist in `docs/SETUP.md` on Windows; Phase 7 implements the Students, Faculty and Departments modules inside `MainDashboard` using the `ModulePlaceholderView` slot.
+- **Exit condition:** login opens the correct role-aware dashboard; navigation and logout work; dashboard counts come from `DashboardService`; build is clean and all 186 tests pass. ✅
+
+### Phase 7 — Students, faculty & departments
+- **Date:** 2026-12-23
+- **Status:** ✅ done
+- **Added:**
+  - `Services/StudentProfile.cs`, `FacultyProfile.cs`, `DepartmentProfile.cs`, `DepartmentMember.cs`, `DepartmentMembers.cs` — safe view copies for forms (including department member counts and separate student/faculty member lists).
+  - `Services/PeopleRequests.cs` — explicit create/update request DTOs for students, faculty and departments.
+  - `Services/StudentService.cs` — Admin CRUD, activate/deactivate and guarded hard delete; Admin+Faculty directory search/sort; Student own-profile read; validation, duplicate checks, index sync, persistence and rollback.
+  - `Services/FacultyService.cs` — Faculty equivalent with faculty ID/designation rules and own-profile read for Faculty sessions.
+  - `Services/DepartmentService.cs` — Admin CRUD, Admin+Faculty list/search/sort, membership view and delete blocked while students/faculty reference the department.
+  - `Services/ActivityLogger.cs` — appends a people/department audit row to `Activities` and persists `activities.csv`, removing the appended row if saving fails.
+  - `Utilities/DuplicateException.cs` (with `FieldName`), `ConflictException.cs` and `NotFoundException.cs` — typed service errors for forms.
+  - Real `Forms/StudentForm.cs`, `Forms/FacultyForm.cs` and `Forms/DepartmentForm.cs` — add/edit/delete/deactivate/search/sort views, inline validation banner, role-aware read-only mode for Faculty, and one grid with Students/Faculty selector for department members.
+  - `Forms/UI/ThemedComboBox.cs` and `Forms/UI/DataGridStyle.cs` — consistent Phase 7 UI helpers.
+  - `CampusConnect.Tests/StudentServiceTests.cs` (19), `FacultyServiceTests.cs` (16), `DepartmentServiceTests.cs` (13) — 48 new cases.
+  - `docs/screenshots/phase7-*.png` — Wine visual checks of admin/faculty views, validation, inactive state, membership selector and department creation.
+- **Changed:**
+  - `DataAccess/CampusDataStore.cs` — expanded indexes to `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` (case-insensitive) and the `DepartmentNames` BST; `RebuildIndexes()` maintains all of them.
+  - `Program.cs`, `Forms/LoginForm.cs`, `Forms/MainDashboard.cs` — construct and inject the three services; `ShowModule` loads real forms instead of placeholders for Students/Faculty/Departments and sets the loaded child visible; `DataChanged` refreshes the dashboard footer.
+  - `Forms/StudentForm.cs`, `FacultyForm.cs`, `DepartmentForm.cs` — layout guards skip arrangement until child cards exist, fixing constructor-time resize null references.
+  - Docs updated: `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `DSA_GUIDE.md`, `MODULES.md`, `TESTING.md`, `README.md`, `CHANGELOG.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/DECISIONS.md` (ADR-016) and this log.
+- **Verification:** `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. Full suite → 234 passed, 0 failed (186 previous + 48 new) through the `/tmp/opencode/CoreVerify` `net8.0` harness. Visual checks under Wine via a published preview host verified admin and faculty navigation, seeded student/faculty/department grids, read-only faculty forms, validation banner, edit without password change, deactivate/reactivate status refresh, department membership switching, empty-department state, department creation, footer refresh and remaining Phases 8–13 placeholders. `dotnet test` still needs a final run on Windows because the test project targets `net8.0-windows`.
+- **Implementation notes:**
+  - Search: exact registration/faculty ID uses the hash table; unfiltered sort by registration/faculty ID walks the BST; other columns use `SortAlgorithms.MergeSort` with deterministic ID tie-breaks.
+  - Emails are unique across both students and faculty. Usernames are unique case-insensitively through `UsersByUsername`; department names are unique case-insensitively through `DepartmentsByName`.
+  - Hard delete of a student/faculty is blocked by reservations, complaints or event registrations (`ConflictException`); deactivation keeps history and blocks login. Department deletion is blocked while any student or faculty belongs to it.
+  - Student/faculty `IsActive` is persisted only in `users.csv` (role profile files have no active column), so status changes save both files; rollback restores memory, indexes and files on `StorageException`.
+  - Student own-profile read and Faculty own-profile read are enforced in services; dedicated self-profile screens are outside Phase 7 scope.
+  - `StudentForm`/`FacultyForm`/`DepartmentForm` are custom-built WinForms controls following the existing `Forms/UI` design system; Forms call services only and contain no business algorithms.
+  - WinForms mouse/keyboard automation under Wine remained unreliable, so UI checks used direct control clicks and screenshots; a manual Windows smoke test is still required.
+- **Follow-up:** run `dotnet test` and the Phase 7 UI checklist on Windows; Phase 8 implements facilities and reservations inside the same `MainDashboard` content host.
+- **Exit condition:** people/department CRUD, search, sort, membership, duplicate/delete rules, persistence and index synchronization work and are covered by tests; build is clean and all 234 tests pass. ✅
 
 ```md
 ### Phase N — Name

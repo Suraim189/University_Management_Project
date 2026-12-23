@@ -27,61 +27,77 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 
 ## 1. Authentication (`LoginForm`)
 
+**Status:** implemented in Phase 5; the redesigned split-screen login form and dashboard handoff are Phase 6.
+
 **Purpose:** verify credentials and establish the session.
 
 **Flow**
-1. User enters username and password (show/hide toggle).
-2. Normalize username (trim; case policy decided in Phase 5).
+1. User enters username and password (show/hide toggle or switch).
+2. Normalize username (trim; compare case-insensitively using invariant lowercase, keeping stored spelling for display — ADR-014).
 3. Look up user via the custom hash table.
 4. Reject unknown, inactive or bad-password accounts with one generic message.
 5. Verify PBKDF2 hash; on success create `LoginSession { UserId, Role, DisplayName }`.
 6. Log the login activity.
-7. Open `MainDashboard`; on logout close it and return to `LoginForm`.
+7. Open `MainDashboard` for the session (only one dashboard may be open); on logout close it, clear the session and return to `LoginForm`. Closing the dashboard with X exits the application.
 
 **Rules**
-- Never reveal whether the username or password was wrong.
+- Never reveal whether the username or password was wrong; return the same generic message for unknown, inactive and wrong-password accounts.
 - Inactive users cannot log in.
 - Authorization is re-checked in every service call.
-- Seed demo accounts for all three roles.
+- Seed demo accounts for all three roles; the login form's demo buttons only fill the username/password boxes.
 
 ---
 
 ## 2. Dashboard & shell (`MainDashboard`)
 
+**Status:** implemented in Phase 6. Dashboard counts and recent activity come from `DashboardService`. Students, Faculty and Departments open their Phase 7 forms; modules scheduled for Phases 8–13 open `ModulePlaceholderView`, which states the phase and planned capabilities without pretending to work.
+
 **Purpose:** role-aware home and navigation container.
 
 **Contents**
-- Header with current user and role.
-- Sidebar: Dashboard, Students, Faculty, Departments, Facilities & Reservations, Complaints, Events, Campus Navigation, Reports, DSA Lab, Logout.
-- Statistic cards: total students, faculty, active facilities, today's reservations, open complaints, upcoming events.
+- Sidebar with brand header, role-filtered navigation entries, user avatar/name/role card and sign-out button.
+- Header with current module title/subtitle, date and Refresh button.
+- Footer with CSV data status, record count and signed-in user/time.
+- Dashboard home: greeting banner, six live statistic cards (students, faculty, active facilities, today's reservations, open complaints, upcoming events), recent activity and system snapshot.
 - Content panel loading child forms/controls; no duplicate dashboard windows.
+
+**Role-aware navigation (visibility only; services enforce access)**
+- All roles: Dashboard, Reservations, Complaints, Events, Campus Navigation, DSA Lab.
+- Admin and Faculty: Students, Faculty, Departments, Reports.
+- Admin only: Facilities.
 
 **Rules**
 - Navigation items hide for unauthorized roles, but services still enforce access.
-- Counts refresh after create/update/delete and on module close.
-- Logout clears the session and returns to login.
+- Counts refresh after create/update/delete and when Refresh is pressed or a module changes; recent activity is ordered newest first with ActivityId tie-break through `SortAlgorithms.MergeSort`.
+- Logout clears the session and returns to login; closing the dashboard with X also clears the session and exits.
 
 ---
 
 ## 3. Students, Faculty & Departments
 
+**Status:** implemented in Phase 7.
+
 **Screens:** `StudentForm`, `FacultyForm`, `DepartmentForm` (+ members view).
 
-**Student/Faculty capabilities:** add, edit, deactivate/delete, search, sort, view details.
+**Access:** Admin manages students, faculty and departments. Admin and Faculty may search/sort the student and faculty directories and view department membership. A Student or Faculty account may read only its own profile through `GetOwnProfile` (profile read is service-level; personal-profile screens are not part of Phase 7).
+
+**Student/Faculty capabilities:** add, edit, deactivate/activate, hard delete when safe, search, sort, view details.
 
 **Rules**
-- Unique username, email, registration no. / faculty ID.
-- Department must exist before assignment.
-- Deactivation keeps history; hard delete only when no dependents (see [DATA_MODEL.md](DATA_MODEL.md#deletion-and-referential-integrity)).
-- Search by ID uses hash table; sorted views use BST/sorting; alphabetical lookup may use the BST.
-- Every mutation updates linked list, hash table, BST and persists.
+- Unique username, email, registration no. / faculty ID. Username comparison is case-insensitive; email uniqueness is checked across both students and faculty.
+- Department must exist before assignment; semester must be 1–12; password required on create (8–128 chars) and optional on update (blank keeps the old hash).
+- IDs are auto-generated when omitted and never change on edit.
+- Deactivation keeps history and blocks login; hard delete is allowed only when no reservation, complaint or event registration references the account, otherwise `ConflictException` explains why and suggests deactivation.
+- Exact registration/faculty ID search uses the hash table; unfiltered ordering by ID walks the BST; other views/sorts use custom `SortAlgorithms.MergeSort` (tie-break by ID).
+- Every mutation updates the linked lists, rebuilds all indexes, persists `users.csv` plus `students.csv`/`faculty.csv`, logs an activity and rolls back memory/indexes/files on a storage failure.
 
 **Department rules**
-- Unique name.
-- Cannot delete while students/faculty reference it.
-- Members view lists faculty/students in that department (optional recursive hierarchy traversal).
+- Unique name (case-insensitive) and stable IDs.
+- Cannot delete while students or faculty reference it; the conflict message reports current counts.
+- Members view separates students and faculty for the selected department, sorted by full name then member ID via custom merge sort; empty departments show an honest empty state.
+- Every mutation rebuilds `DepartmentsById`, `DepartmentsByName` and the `DepartmentNames` BST, persists `departments.csv`, logs an activity and rolls back on failure.
 
-**DSA:** linked list (primary), hash table (lookup), BST (ordered), search/sort.
+**DSA:** linked list (primary), hash table (lookup), BST (ordered), custom search/sort.
 
 ---
 

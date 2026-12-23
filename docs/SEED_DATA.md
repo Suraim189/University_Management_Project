@@ -21,9 +21,11 @@ The committed CSV files in `CampusConnect/Data/` are the demo data set. They are
 
 Total: **19 records** loaded at startup.
 
+Phase 7 uses the seeded `users.csv`, `students.csv`, `faculty.csv` and `departments.csv` records for the people and department modules. Adding, editing, deactivating or deleting people/departments writes back to those files plus `activities.csv`; restore the full seed set with `git checkout -- CampusConnect/Data/`. Student and faculty active status is read from `users.csv` (`IsActive`).
+
 ## Demo credentials
 
-The login form arrives in Phase 5. The hashes below were generated with PBKDF2-HMAC-SHA256, 100,000 iterations, a random 16-byte salt and a 32-byte key, stored as `iterations.salt.hash`.
+`LoginForm` signs in with these accounts. The hashes below were generated with PBKDF2-HMAC-SHA256, 100,000 iterations, a random 16-byte salt and a 32-byte key, stored as `iterations.salt.hash`. Successful logins append `Login` rows to the runtime `activities.csv`.
 
 | Role | Username | Password |
 |---|---|---|
@@ -31,7 +33,7 @@ The login form arrives in Phase 5. The hashes below were generated with PBKDF2-H
 | Faculty | `faculty1` | `Faculty@123` |
 | Student | `student1` | `Student@123` |
 
-These are demo-only credentials. Change them for any real deployment.
+These are demo-only credentials. Change them for any real deployment. `AuthenticationServiceTests.SeedData_AllDemoAccounts_CanLogin` verifies all three committed hashes.
 
 ## How seed loading works
 

@@ -15,9 +15,9 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 | 2 | Base models & validation | ✅ | M. Umair | Models compile, rules documented |
 | 3 | Custom DSA library | ✅ | Team | All structures pass tests |
 | 4 | File storage & startup loading | ✅ | Zain Ali | Data survives restart |
-| 5 | Login, authentication & roles | ⬜ | TBD | All three roles log in |
-| 6 | Dashboard & navigation shell | ⬜ | Zain Ali | Role-aware shell works |
-| 7 | Students, faculty & departments | ⬜ | M. Umair | CRUD + indexes synced |
+| 5 | Login, authentication & roles | ✅ | TBD | All three roles log in |
+| 6 | Dashboard & navigation shell | ✅ | Zain Ali | Role-aware shell works |
+| 7 | Students, faculty & departments | ✅ | M. Umair | CRUD + indexes synced |
 | 8 | Facilities & reservations | ⬜ | Suraim | Conflict + queue promotion |
 | 9 | Complaints & maintenance | ⬜ | Suraim | Priority + tie-break correct |
 | 10 | Events & registrations | ⬜ | Suraim | Capacity + waitlist |
@@ -88,6 +88,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 **Exit:** restart preserves data; missing files don't crash; indexes rebuild.
 
 ### Phase 5 — Login, authentication & roles
+**Status:** ✅ Complete (2026-12-18) — PBKDF2 hashing, `AuthenticationService`, `AuthorizationService`, `LoginForm`, temporary session window, login activity logging and 55 tests.
 **Goal:** secure entry and sessions.
 
 - `LoginForm` with username, password, show/hide, login, exit.
@@ -100,6 +101,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 **Exit:** valid logins work; invalid/inactive rejected; role checks enforced.
 
 ### Phase 6 — Dashboard & navigation shell
+**Status:** ✅ Complete (2026-12-20) — role-aware `MainDashboard` shell, `DashboardService` live counts and recent activity, `DashboardHomeView`, module placeholders, custom UI design system, redesigned `LoginForm`, 11 new tests (186 total).
 **Goal:** one role-aware shell.
 
 - Sidebar, header, user display, content panel, logout.
@@ -107,10 +109,11 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 - Load child forms/controls without duplicate dashboards.
 - `DashboardService` live counts.
 
-**Deliverable:** `MainDashboard` and shell navigation.
-**Exit:** login opens the correct dashboard; navigation and logout work.
+**Deliverable:** `MainDashboard`, `DashboardService`, `Forms/UI/` design system and shell navigation. `SessionForm` removed.
+**Exit:** login opens the correct role-aware dashboard; navigation and logout work.
 
 ### Phase 7 — Students, faculty & departments
+**Status:** ✅ Complete (2026-12-23) — `StudentService`, `FacultyService`, `DepartmentService`, synchronized people/department indexes, `StudentForm`, `FacultyForm`, `DepartmentForm` membership view, activity logging, 48 new tests (234 total).
 **Goal:** complete people management.
 
 - `StudentForm`, `FacultyForm`, `DepartmentForm` with add/edit/delete/deactivate/search/view/sort.
@@ -119,7 +122,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 - Synchronize all indexes and persist.
 
 **Deliverable:** people + department modules.
-**Exit:** CRUD, search, sort, persistence and index sync verified.
+**Exit:** CRUD, search, sort, persistence and index sync verified. ✅
 
 ### Phase 8 — Facilities & reservations
 **Goal:** conflict-free booking with a working waitlist.

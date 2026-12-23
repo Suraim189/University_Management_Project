@@ -5,8 +5,67 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 ## [Unreleased]
 
 ### Planned
-- Phase 5: login, authentication, PBKDF2 password hashing and role sessions.
-- Phases 6–16: dashboard, modules, integration, testing and demo.
+- Phase 8: facilities and reservations modules.
+- Phases 9–16: complaints, events, navigation, undo/redo, reports/DSA Lab, integration, testing and demo.
+
+## [0.7.0] — 2026-12-23
+
+### Added
+- `StudentService`, `FacultyService` and `DepartmentService` with service-level role authorization, field validation, duplicate checks (`username`, `email`, registration/faculty ID, case-insensitive department name), search/sort and safe delete rules.
+- Typed `DuplicateException` (with `FieldName`), `ConflictException` and `NotFoundException` utilities.
+- `ActivityLogger` to append and persist people/department activity rows with rollback on storage failure.
+- `StudentProfile`, `FacultyProfile`, `DepartmentProfile`, `DepartmentMember`, `DepartmentMembers` and request DTOs (`PeopleRequests.cs`).
+- `CampusDataStore` people/department indexes: `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` and the `DepartmentNames` BST.
+- Real `StudentForm`, `FacultyForm` and `DepartmentForm` modules (including the department membership view) wired into `MainDashboard`; People navigation now opens these forms instead of placeholders.
+- `ThemedComboBox` and `DataGridStyle` UI helpers.
+- 48 tests: `StudentServiceTests` (19), `FacultyServiceTests` (16) and `DepartmentServiceTests` (13).
+- ADR-016 and Phase 7 screenshots under `docs/screenshots/phase7-*.png`.
+
+### Changed
+- `Program.cs` constructs and injects the three Phase 7 services into `LoginForm` and `MainDashboard`; dashboard footer counts refresh when a module raises `DataChanged`.
+- `MainDashboard` shows child forms inside the content host (`Visible = true`) and refreshes the footer/header after edits.
+- `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `DSA_GUIDE.md`, `MODULES.md`, `TESTING.md`, `README.md`, `CHANGELOG.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/PHASE_LOG.md` and `docs/DECISIONS.md` updated for Phase 7.
+
+### Fixed
+- `StudentForm`, `FacultyForm` and `DepartmentForm` layout guards avoid a null-reference during constructor resize before child controls exist.
+- `MainDashboard.ShowModule` explicitly sets the loaded child view visible so host forms appear immediately.
+
+## [0.6.0] — 2026-12-20
+
+### Added
+- `Forms/UI/` presentation design system: `Theme`, GDI+ vector `Icons`/`IconKind`, `RoundedButton`, `IconButton`, `RoundedTextBox`, `CardPanel`, `GradientPanel`, `NavButton`, `StatCard`, `PillLabel`, `AvatarBadge`, `ToggleSwitch` and `MessageBanner`.
+- `MainDashboard` shell (`Forms/MainDashboard.cs` + `.Designer.cs`) with role-aware sidebar navigation, header, footer, user card, logout, Refresh and a single content host so no duplicate dashboards open.
+- `DashboardService` and `DashboardSummary` for authenticated live counts and recent activity ordered with `SortAlgorithms.MergeSort`.
+- `DashboardHomeView` (greeting banner, six live statistic cards, recent activity, storage snapshot) and `ModulePlaceholderView` for modules scheduled in Phases 7–13.
+- 11 `DashboardServiceTests` covering authorization, counts, eligible states, live list changes, activity ordering/tie-break, limits and empty data.
+- ADR-015 and screenshots `docs/screenshots/phase6-login.png`, `phase6-dashboard.png` and `phase6-student-dashboard.png`.
+
+### Changed
+- Redesigned `LoginForm` as a borderless split-screen sign-in window with brand panel, custom window controls, password reveal, show-password toggle, inline error banner, demo-account fill buttons and startup data status; successful login opens `MainDashboard` and logout returns to the form.
+- `Program.cs` creates `AuthorizationService` and `DashboardService` and passes them to `LoginForm`.
+- Removed temporary `SessionForm` (replaced by `MainDashboard`).
+- Updated `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `MODULES.md`, `TESTING.md`, `README.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/PHASE_LOG.md` and `docs/DECISIONS.md`.
+
+### Fixed
+- Custom-painted buttons clear their own background before drawing rounded corners, avoiding stale double-buffer pixels under Wine.
+- `CampusDataStoreTests.DuplicateIndexKeys_AreIgnoredAndCounted` no longer depends on hash-table enumeration order; it verifies the stored value with `TryGet`.
+- Dashboard home layout adapts to the window height so the default window shows all cards without a scrollbar.
+
+## [0.5.0] — 2026-12-18
+
+### Added
+- `PasswordHasher` — PBKDF2-HMAC-SHA256 with random 16-byte salt, 32-byte key, 100,000 iterations and fixed-time verification.
+- `AuthenticationService` — case-insensitive user lookup, inactive-account rejection, generic login errors, current session and persisted `Login` activity with rollback on save failure.
+- `LoginSession`, `LoginResult`, `AuthorizationService` and `AuthorizationException` for service-level role checks.
+- `UsernameNormalizer` and `IdGenerator` utilities.
+- `LoginForm` with show/hide password, Login/Exit controls, startup data status and generic error display.
+- Temporary `SessionForm` showing display name, role and user ID with Log out until Phase 6.
+- 55 new tests covering PBKDF2 hashing, malformed hashes, ID generation, username normalization, role authorization, login/logout, activity persistence/rollback and seeded demo accounts.
+- ADR-014 and Phase 5 screenshot in `docs/screenshots/phase5-login.png`.
+
+### Changed
+- `Program.cs` launches `LoginForm`; `CampusDataStore` normalizes username index keys for case-insensitive login.
+- Updated `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `MODULES.md`, `TESTING.md`, `README.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/PHASE_LOG.md` and `docs/DECISIONS.md`.
 
 ## [0.4.0] — 2026-12-18
 

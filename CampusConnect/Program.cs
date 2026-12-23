@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows.Forms;
 using CampusConnect.DataAccess;
 using CampusConnect.Forms;
+using CampusConnect.Services;
 using CampusConnect.Utilities;
 
 namespace CampusConnect;
@@ -11,10 +12,9 @@ internal static class Program
     /// <summary>
     /// Application entry point.
     ///
-    /// Phase 4 loads every CSV file before the first form opens. If a file is
-    /// missing, the store creates it. If a file is broken, the error is shown
-    /// on the startup form and the application still opens with the good data.
-    /// Phase 5 will replace the startup form with the login form.
+    /// Startup loads every CSV file, creates the authentication service and
+    /// opens the login form. A missing file is created automatically; a broken
+    /// file is reported in the status area and the remaining files still load.
     /// </summary>
     [STAThread]
     private static void Main()
@@ -33,14 +33,25 @@ internal static class Program
         catch (StorageException exception)
         {
             // The folder itself could not be created or read. Start empty and
-            // show the exact error instead of crashing on launch.
+            // show the exact error on the login form instead of crashing.
             store = new CampusDataStore(dataFolder);
             loadError = exception.Message;
         }
 
-        StartupForm form = new StartupForm();
-        form.ShowDataSummary(store, loadError);
+        AuthenticationService authenticationService = new AuthenticationService(store);
+        AuthorizationService authorizationService = new AuthorizationService();
+        DashboardService dashboardService = new DashboardService(store, authorizationService);
+        StudentService studentService = new StudentService(store, authorizationService);
+        FacultyService facultyService = new FacultyService(store, authorizationService);
+        DepartmentService departmentService = new DepartmentService(store, authorizationService);
+        LoginForm loginForm = new LoginForm(
+            authenticationService,
+            dashboardService,
+            studentService,
+            facultyService,
+            departmentService);
+        loginForm.ShowStartupStatus(loadError, store.Warnings);
 
-        Application.Run(form);
+        Application.Run(loginForm);
     }
 }

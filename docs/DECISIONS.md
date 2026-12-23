@@ -328,3 +328,92 @@ Phase 3 implements the custom structures and algorithms. Several behaviours are 
 - Allowing duplicate keys with counts — more complex and unnecessary for unique campus IDs.
 - Allowing zero/negative weights — breaks Dijkstra and has no campus meaning.
 
+---
+
+## ADR-014 — Username normalization, sessions and service-side authorization
+
+- **Date:** 2026-12-18
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Phase 5 had to settle the username case policy left open by `MODULES.md` and provide session objects that every later service can use for role enforcement.
+
+### Decision
+- Usernames are trimmed and compared case-insensitively using `ToLowerInvariant`; the stored spelling is preserved for display.
+- `AuthenticationService` owns the in-memory `LoginSession` (`UserId`, `Username`, `Role`, `DisplayName`, `SignedInAt`); logout clears it. The session never contains password data.
+- Every restricted service calls `AuthorizationService.RequireAuthenticated`, `RequireRole` or `RequireAnyRole`; failures throw `AuthorizationException`.
+- Unknown, inactive and wrong-password logins return the same generic failure message. A successful login appends and saves a `Login` activity, rolling back the in-memory activity if the save fails.
+
+### Consequences
+- Users can type `ADMIN` or `admin`; duplicates differing only by case are treated as duplicates in `UsersByUsername`.
+- Forms may hide buttons for convenience, but security checks live in services and are unit-testable.
+- `SessionForm` was a temporary Phase 5 placeholder; Phase 6 replaced it with `MainDashboard` without changing the service/session contracts (ADR-015).
+
+### Alternatives considered
+- Case-sensitive usernames — rejected; confusing during login and demo.
+- Checking roles only in forms — rejected by the architecture rules and not testable in services.
+
+---
+
+## ADR-015 — Custom GDI+ presentation design system and role-aware dashboard shell
+
+- **Date:** 2026-12-20
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Phase 6 needed a professional, consistent look across the sign-in screen and dashboard shell without adding third-party UI packages, icon fonts or image assets, while keeping Forms strictly presentation-only. It also had to replace the temporary Phase 5 `SessionForm` with one role-aware shell.
+
+### Decision
+- Add a presentation-only design system under `Forms/UI/` (`namespace CampusConnect.Forms.UI`): `Theme` for colours/fonts/spacing, `Icons` with `IconKind` for GDI+ vector icons, and custom-painted controls (`RoundedButton`, `IconButton`, `RoundedTextBox`, `CardPanel`, `GradientPanel`, `NavButton`, `StatCard`, `PillLabel`, `AvatarBadge`, `ToggleSwitch`, `MessageBanner`).
+- Redesign `LoginForm` as a borderless split-screen window (brand panel + form panel) with custom window controls, password reveal, show-password toggle, inline error banner, demo-account fill buttons and **Sign in / Exit**; it opens `MainDashboard` and returns to itself on logout.
+- Replace `SessionForm` with `MainDashboard`: navy sidebar with role-filtered navigation, white header with module title/date/Refresh, content host for child views, footer with CSV/session status, and a user card with logout.
+- Read dashboard data through `DashboardService` (`GetSummary`, `GetRecentActivity` using `SortAlgorithms.MergeSort`); require an authenticated session through `AuthorizationService`. Forms never read CSV or run algorithms.
+- Show `ModulePlaceholderView` pages for modules scheduled for Phases 7–13, naming the phase and planned capabilities.
+- Role visibility: all roles see Dashboard, Reservations, Complaints, Events, Campus Navigation and DSA Lab; Admin/Faculty also see Students, Faculty, Departments and Reports; Admin also sees Facilities. Services remain the real authorization guard.
+
+### Consequences
+- The whole UI shares one visual language and has no external image/icon/font dependency; GDI+ painting code must be maintained with the controls.
+- `RoundedButton` explicitly clears its own background before drawing because `ButtonBase` marks the control opaque and the shared double buffer can keep stale pixels at rounded corners.
+- All later modules load as child views into the existing `MainDashboard` content host, so no second dashboard architecture or duplicate window is added.
+- Navigation visibility is convenience only; every service still checks the session and role.
+- WinForms UI behaviour is verified visually under Wine and manually on Windows; service logic stays covered by xUnit tests.
+
+### Alternatives considered
+- Default WinForms controls and theme colours — rejected as visually dated and inconsistent.
+- Third-party UI control libraries — rejected to keep the project self-contained and explainable in the viva.
+- MDI child windows — rejected; a single content host avoids duplicate dashboards and focus confusion.
+- Bitmap icon assets or icon fonts — rejected; GDI+ vector icons scale cleanly and need no extra runtime files.
+
+---
+
+## ADR-016 — People and department management rules (Phase 7)
+
+- **Date:** 2026-12-23
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Phase 7 adds student, faculty and department CRUD modules. The team needed consistent rules for authorization, uniqueness, safe deletion, department membership and persistence rollback across services and forms.
+
+### Decision
+- Services own all business rules: `StudentService` and `FacultyService` allow Admin create/update/activate/deactivate/delete, Admin+Faculty directory search/sort, and own-role profile reads; `DepartmentService` allows Admin CRUD and Admin+Faculty lists/membership.
+- Usernames remain unique case-insensitively across all users; emails are unique across both students and faculty; registration numbers and faculty IDs are unique through their hash tables; department names are unique case-insensitively through a new `DepartmentsByName` index and `DepartmentNames` BST.
+- Deactivation is the preferred way to retire a person and blocks future logins; hard delete is allowed only when no reservation, complaint or event registration references the account. Department deletion is blocked while any student or faculty member references it. Blocked operations throw `ConflictException` with counts/reasons.
+- Add typed `DuplicateException` (with `FieldName`), `ConflictException` and `NotFoundException` utilities so forms can show specific messages and focus fields without parsing text.
+- Persist people mutations to `users.csv` plus `students.csv`/`faculty.csv`, departments to `departments.csv`, and append/save audit rows through `ActivityLogger`. Remove the appended activity row if saving fails; services restore in-memory records/indexes/files on `StorageException`.
+- `CampusDataStore` maintains `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` and `DepartmentNames`, rebuilt on every `RebuildIndexes()` call.
+- Department membership views return separate student/faculty arrays sorted by full name then member ID using `SortAlgorithms.MergeSort`.
+- `StudentForm`, `FacultyForm` and `DepartmentForm` render inside the existing `MainDashboard` content host; Faculty see read-only controls, but services remain the security boundary.
+
+### Consequences
+- All people/department changes stay consistent across primary lists, indexes, CSVs and activity history, including rollback on write failure.
+- Student/faculty active status lives in `users.csv`; profile files store role fields only, so status changes always persist both files.
+- Students/Faculty own-profile reads exist in services for later profile screens without adding a new screen in Phase 7.
+- Forms remain presentation-only, and every rule is unit-testable through services.
+
+### Alternatives considered
+- Allowing hard delete of people with history — rejected because reservations, complaints and registrations reference them and audit history should remain intact.
+- Case-sensitive department names — rejected as confusing for search and membership assignment.
+- Checking duplicates or roles only in forms — rejected by the layered architecture and service-level authorization rule.

@@ -74,11 +74,16 @@ If the WinForms project cannot be referenced cleanly by the test runner, extract
 
 ## Module test matrix
 
+> **Implemented and green (Phase 6):** 11 automated tests in `DashboardServiceTests` cover dashboard authorization, empty-store counts, eligible-state counting, live list changes, all-role access, activity ordering with timestamp ties, limits and empty activity.
+
+> **Implemented and green (Phase 7):** 48 automated tests cover people and department rules: `StudentServiceTests` (19), `FacultyServiceTests` (16) and `DepartmentServiceTests` (13). They cover role authorization, validation, duplicate checks, search/sort/BST ordering, department membership, safe delete/conflict rules, activity logging, index synchronization and persistence rollback. **Total suite after Phase 7: 234 tests** (runnable on Linux through the `net8.0` core harness; Windows `dotnet test` remains a final check).
+
 | Module | Cases |
 |---|---|
 | Authentication | Valid/invalid password, unknown user, inactive user, role session, logout |
-| People | Add/edit/deactivate, duplicate ID/email, search by ID, sorted view, delete blocked by references |
-| Departments | Add/edit, duplicate name, delete with members blocked, member list |
+| Dashboard & shell | Unauthenticated calls rejected; counts match live lists and only eligible states; counts update after list mutation; recent activity newest-first with deterministic tie-break; limit validation; role-filtered navigation and logout checked manually in the UI smoke run |
+| People (implemented Phase 7) | Add/edit/deactivate, duplicate ID/email, search by ID, sorted view, delete blocked by references, role checks, storage rollback |
+| Departments (implemented Phase 7) | Add/edit, duplicate name (case-insensitive), delete with members blocked, Student/Faculty member lists, role checks |
 | Facilities | CRUD, capacity 0 rejected, inactive cannot be booked |
 | Reservations | Free slot, exact overlap, partial overlap, back-to-back boundary (`end == start` allowed), cancel, waitlist order, promotion, no eligible waitlist |
 | Complaints | Submit, priority order, tie-break by time, assign, resolve, heap excludes resolved, stale heap entry not processed |
@@ -102,6 +107,10 @@ If the WinForms project cannot be referenced cleanly by the test runner, extract
 - DateTime and enum values parse consistently across machines/cultures (`InvariantCulture`).
 
 ## Security tests
+
+> **Implemented and green (Phase 5):** 55 new automated tests cover PBKDF2 hashing and malformed hashes, ID generation, username normalization, `AuthorizationService` role checks, valid/invalid/unknown/inactive logins, login activity persistence and rollback, and all three seeded demo accounts (`PasswordHasherTests`, `IdGeneratorTests`, `UsernameNormalizerTests`, `AuthorizationServiceTests`, `AuthenticationServiceTests`).
+
+**Total suite after Phase 7:** 234 tests (32 models + 51 DSA + 37 storage + 55 authentication + 11 dashboard + 48 people/departments). Run `dotnet test` on Windows; on Linux the core suite is run through a `net8.0` harness because the test project targets `net8.0-windows`.
 
 - Password hash is never stored or logged in plain text.
 - Inactive users cannot log in.

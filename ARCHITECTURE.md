@@ -58,6 +58,8 @@ Root namespace: `CampusConnect`.
 | Folder | Namespace | Example |
 |---|---|---|
 | `Forms/` | `CampusConnect.Forms` | `LoginForm`, `MainDashboard` |
+| `Forms/UI/` | `CampusConnect.Forms.UI` | `Theme`, `Icons`, `RoundedButton`, `NavButton` |
+| `Forms/Views/` | `CampusConnect.Forms.Views` | `DashboardHomeView`, `ModulePlaceholderView` |
 | `Models/` | `CampusConnect.Models` | `Student`, `Complaint`, `Priority` |
 | `DataStructures/` | `CampusConnect.DataStructures` | `CustomLinkedList<T>`, `CustomMaxHeap<T>` |
 | `Algorithms/` | `CampusConnect.Algorithms` | `SortAlgorithms`, `Dijkstra` |
@@ -74,11 +76,10 @@ One authoritative model definition per entity, owned by the team (see [docs/TEAM
 
 ```text
 Program.Main
-  └─► FileManager.EnsureDataFiles()        create missing folders/files
-      └─► Repositories.LoadAll()           parse CSV into Model objects
-          └─► Services.Initialize()        build primary lists + indexes
-              └─► LoginForm                authenticate
-                  └─► MainDashboard        role-aware shell
+  └─► CampusDataStore.Load()               create missing CSVs, load lists, rebuild indexes
+      └─► AuthenticationService            verifies login against UsersByUsername
+          └─► LoginForm                    username/password/role session
+              └─► MainDashboard (Phase 6)  role-aware shell; on logout return to LoginForm
 ```
 
 Index rebuild rules:
@@ -152,10 +153,62 @@ At startup `Program` calls `CampusDataStore.Load(AppContext.BaseDirectory/Data)`
 - Sessions carry `UserId` and `Role`; services check them on every mutating call.
 - Never log passwords or full credential records.
 
+Phase 5 implementation (2026-12-18):
+
+| Class | File | Responsibility |
+|---|---|---|
+| `PasswordHasher` | `Utilities/PasswordHasher.cs` | PBKDF2-HMAC-SHA256 hash/verify, fixed-time compare |
+| `UsernameNormalizer` | `Utilities/UsernameNormalizer.cs` | trim + lowercase lookup key; stored spelling is kept |
+| `IdGenerator` | `Utilities/IdGenerator.cs` | next padded ID from existing IDs |
+| `LoginSession` | `Services/LoginSession.cs` | immutable `UserId`, `Username`, `Role`, `DisplayName`, `SignedInAt` |
+| `LoginResult` | `Services/LoginResult.cs` | success/session or generic failure message |
+| `AuthenticationService` | `Services/AuthenticationService.cs` | login, logout, current session, login activity append + save/rollback |
+| `AuthorizationService` | `Services/AuthorizationService.cs` | `RequireAuthenticated`, `RequireRole`, `RequireAnyRole` |
+| `AuthorizationException` | `Utilities/AuthorizationException.cs` | service-level access denial |
+| `LoginForm` | `Forms/LoginForm.cs` | username, masked password, show/hide, Login, Exit, error/status labels |
+| `SessionForm` | `Forms/SessionForm.cs` | temporary Phase 5 session summary; removed in Phase 6 |
+
+`AuthenticationService` returns the same `"Invalid username or password."` failure for unknown, inactive and wrong-password accounts. Successful login appends a `Login` activity (never containing the password) and persists `activities.csv`; if the write fails, the in-memory activity is removed. Forms never read CSV or verify hashes directly.
+
+Phase 6 implementation (2026-12-20):
+
+| Class | File | Responsibility |
+|---|---|---|
+| `Theme`, `Icons`, `IconKind` | `Forms/UI/` | colours, fonts, rounded shapes and GDI+ vector icons for the whole UI |
+| design-system controls | `Forms/UI/` | `RoundedButton`, `IconButton`, `RoundedTextBox`, `CardPanel`, `GradientPanel`, `NavButton`, `StatCard`, `PillLabel`, `AvatarBadge`, `ToggleSwitch`, `MessageBanner` |
+| `DashboardSummary` | `Services/DashboardSummary.cs` | point-in-time dashboard counts |
+| `DashboardService` | `Services/DashboardService.cs` | `GetSummary` counts and `GetRecentActivity` sorted with `SortAlgorithms.MergeSort`; requires an authenticated session |
+| `MainDashboard` | `Forms/MainDashboard.cs` + `.Designer.cs` | role-aware shell: sidebar, header, footer, user card, logout and content host |
+| `DashboardHomeView` | `Forms/Views/DashboardHomeView.cs` | greeting banner, six live statistic cards, recent activity and storage snapshot |
+| `ModulePlaceholderView` | `Forms/Views/ModulePlaceholderView.cs` | honest placeholder naming the future phase and planned capabilities of each module |
+| `LoginForm` | `Forms/LoginForm.cs` + `.Designer.cs` | redesigned borderless split login screen; opens `MainDashboard` and returns after logout |
+
+`Program` creates `AuthenticationService`, `AuthorizationService` and `DashboardService`, then passes both services to `LoginForm`. Only one `MainDashboard` may be open per login; `LoginForm` hides while the dashboard is shown and either returns after logout or exits when the dashboard is closed with X. Module placeholders never fake unfinished behaviour: each lists its scheduled phase and capabilities until its module phase implements it.
+
+Phase 7 implementation (2026-12-23):
+
+| Class | File | Responsibility |
+|---|---|---|
+| `StudentService`, `FacultyService` | `Services/` | Admin create/update/activate/deactivate/hard-delete; Admin+Faculty directory search/sort; own-role profile read (`GetOwnProfile`: Student via `StudentService`, Faculty via `FacultyService`); field validation, cross-role email/username uniqueness, index sync, persistence and rollback |
+| `DepartmentService` | `Services/DepartmentService.cs` | Admin CRUD; Admin+Faculty list/search/sort and membership view; case-insensitive unique name; delete blocked while members reference it |
+| `ActivityLogger` | `Services/ActivityLogger.cs` | append one people/department audit activity and persist `activities.csv`; remove the appended row if saving fails |
+| Profiles and DTOs | `Services/StudentProfile.cs`, `FacultyProfile.cs`, `DepartmentProfile.cs`, `DepartmentMember.cs`, `DepartmentMembers.cs`, `PeopleRequests.cs` | safe copies for forms and explicit create/update request objects |
+| Exceptions | `Utilities/DuplicateException.cs`, `ConflictException.cs`, `NotFoundException.cs` | typed service errors (`DuplicateException.FieldName` lets forms focus the field) |
+| Indexes | `DataAccess/CampusDataStore.cs` | `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` (case-insensitive) and `DepartmentNames` BST, rebuilt by `RebuildIndexes()` |
+| `StudentForm`, `FacultyForm`, `DepartmentForm` | `Forms/` | add/edit/delete/deactivate/search/sort UIs and the department Students/Faculty membership view; Admin sees edit controls, Faculty gets read-only views |
+| `ThemedComboBox`, `DataGridStyle` | `Forms/UI/` | themed drop-downs and consistent data-grid painting used by the Phase 7 forms |
+
+Phase 7 mutation transaction: validate and snapshot affected values/positions, mutate the authoritative linked lists, call `RebuildIndexes()`, save the affected CSVs (people: `users.csv` + `students.csv` or `faculty.csv`; department: `departments.csv`), then append/save the activity. On `StorageException` the service restores the in-memory records and saved files, rebuilds indexes and rethrows. `MainDashboard` loads `StudentForm`/`FacultyForm`/`DepartmentForm` as visible child controls in the existing content host; `DataChanged` refreshes the dashboard footer.
+
 ## UI shell
 
-- One `MainDashboard` per login. Child modules load into a content panel as forms or user controls; do not open duplicate dashboards.
-- Navigation visibility follows the role, but service-level checks remain the real authority.
+- One `MainDashboard` per login. Child modules load into the content panel (`_contentHost`) as visible user controls or forms; Students, Faculty and Departments now load the Phase 7 forms, while later modules load `ModulePlaceholderView`; no duplicate dashboard windows are opened.
+- Navigation visibility follows the role, but service-level checks remain the real authority:
+  - All roles: Dashboard, Reservations, Complaints, Events, Campus Navigation, DSA Lab.
+  - Admin/Faculty: Students, Faculty, Departments, Reports.
+  - Admin only: Facilities.
+- Dashboard counts come from `DashboardService.GetSummary`; recent activity comes from `DashboardService.GetRecentActivity` (newest first, tie-broken by ActivityId). Refreshing rebuilds the current view from the lists.
+- Visual styling is centralised in `Forms/UI/Theme` and custom-painted controls, including GDI+ vector icons in `Icons`. Forms never draw business data directly from files or repositories.
 - Long operations (loading files, rebuilding indexes) happen at startup, not on the UI thread per keystroke.
 - DataGridView is display-only; bind to safe view models or copies, never to internal node objects.
 

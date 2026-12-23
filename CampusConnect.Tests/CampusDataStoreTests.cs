@@ -231,7 +231,8 @@ public sealed class CampusDataStoreTests
             Assert.Equal(3, store.Users.Count);
             Assert.Equal(2, store.UsersByUsername.Count);
             Assert.Equal(1, store.DuplicateIndexCount);
-            Assert.Equal("USR-0001", store.UsersByUsername.Values()[0].UserId);
+            Assert.True(store.UsersByUsername.TryGet("admin", out User storedAdmin));
+            Assert.Equal("USR-0001", storedAdmin.UserId);
         }
         finally
         {

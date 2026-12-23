@@ -61,11 +61,26 @@ public sealed class CampusDataStore
     public CustomHashTable<string, User> UsersByUsername { get; private set; } =
         new CustomHashTable<string, User>();
 
+    public CustomHashTable<string, User> UsersById { get; private set; } =
+        new CustomHashTable<string, User>();
+
     public CustomHashTable<string, Student> StudentsByRegistrationNo { get; private set; } =
+        new CustomHashTable<string, Student>();
+
+    public CustomHashTable<string, Student> StudentsByUserId { get; private set; } =
         new CustomHashTable<string, Student>();
 
     public CustomHashTable<string, Faculty> FacultyById { get; private set; } =
         new CustomHashTable<string, Faculty>();
+
+    public CustomHashTable<string, Faculty> FacultyByUserId { get; private set; } =
+        new CustomHashTable<string, Faculty>();
+
+    public CustomHashTable<string, Department> DepartmentsById { get; private set; } =
+        new CustomHashTable<string, Department>();
+
+    public CustomHashTable<string, Department> DepartmentsByName { get; private set; } =
+        new CustomHashTable<string, Department>(comparer: StringComparer.OrdinalIgnoreCase);
 
     public CustomHashTable<string, Reservation> ReservationsById { get; private set; } =
         new CustomHashTable<string, Reservation>();
@@ -77,6 +92,9 @@ public sealed class CampusDataStore
         new CustomBST<string>();
 
     public CustomBST<string> FacultyIds { get; private set; } = new CustomBST<string>();
+
+    public CustomBST<string> DepartmentNames { get; private set; } =
+        new CustomBST<string>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Total rows skipped across all files during the last load.</summary>
     public int SkippedRowCount { get; private set; }
@@ -202,12 +220,19 @@ public sealed class CampusDataStore
     public void RebuildIndexes()
     {
         UsersByUsername = new CustomHashTable<string, User>();
+        UsersById = new CustomHashTable<string, User>();
         StudentsByRegistrationNo = new CustomHashTable<string, Student>();
+        StudentsByUserId = new CustomHashTable<string, Student>();
         FacultyById = new CustomHashTable<string, Faculty>();
+        FacultyByUserId = new CustomHashTable<string, Faculty>();
+        DepartmentsById = new CustomHashTable<string, Department>();
+        DepartmentsByName = new CustomHashTable<string, Department>(
+            comparer: StringComparer.OrdinalIgnoreCase);
         ReservationsById = new CustomHashTable<string, Reservation>();
         ComplaintsById = new CustomHashTable<string, Complaint>();
         StudentRegistrationNumbers = new CustomBST<string>();
         FacultyIds = new CustomBST<string>();
+        DepartmentNames = new CustomBST<string>(StringComparer.OrdinalIgnoreCase);
 
         int duplicateKeys = 0;
 
@@ -215,7 +240,9 @@ public sealed class CampusDataStore
 
         for (int i = 0; i < users.Length; i++)
         {
-            string key = users[i].Username;
+            // Usernames are compared case-insensitively (ADR-014), so the
+            // index key is the trimmed lowercase form of the stored username.
+            string key = UsernameNormalizer.Normalize(users[i].Username);
 
             if (key.Length == 0)
             {
@@ -231,11 +258,30 @@ public sealed class CampusDataStore
             UsersByUsername.Add(key, users[i]);
         }
 
+        for (int i = 0; i < users.Length; i++)
+        {
+            string userId = users[i].UserId.Trim();
+
+            if (userId.Length == 0)
+            {
+                continue;
+            }
+
+            if (UsersById.ContainsKey(userId))
+            {
+                duplicateKeys++;
+                continue;
+            }
+
+            UsersById.Add(userId, users[i]);
+        }
+
         Student[] students = Students.ToArray();
 
         for (int i = 0; i < students.Length; i++)
         {
-            string key = students[i].RegistrationNo;
+            Student student = students[i];
+            string key = student.RegistrationNo.Trim();
 
             if (key.Length == 0)
             {
@@ -248,7 +294,7 @@ public sealed class CampusDataStore
                 continue;
             }
 
-            StudentsByRegistrationNo.Add(key, students[i]);
+            StudentsByRegistrationNo.Add(key, student);
 
             if (!StudentRegistrationNumbers.Insert(key))
             {
@@ -256,11 +302,30 @@ public sealed class CampusDataStore
             }
         }
 
+        for (int i = 0; i < students.Length; i++)
+        {
+            string userId = students[i].UserId.Trim();
+
+            if (userId.Length == 0)
+            {
+                continue;
+            }
+
+            if (StudentsByUserId.ContainsKey(userId))
+            {
+                duplicateKeys++;
+                continue;
+            }
+
+            StudentsByUserId.Add(userId, students[i]);
+        }
+
         Faculty[] facultyMembers = FacultyMembers.ToArray();
 
         for (int i = 0; i < facultyMembers.Length; i++)
         {
-            string key = facultyMembers[i].FacultyId;
+            Faculty faculty = facultyMembers[i];
+            string key = faculty.FacultyId.Trim();
 
             if (key.Length == 0)
             {
@@ -273,9 +338,72 @@ public sealed class CampusDataStore
                 continue;
             }
 
-            FacultyById.Add(key, facultyMembers[i]);
+            FacultyById.Add(key, faculty);
 
             if (!FacultyIds.Insert(key))
+            {
+                duplicateKeys++;
+            }
+        }
+
+        for (int i = 0; i < facultyMembers.Length; i++)
+        {
+            string userId = facultyMembers[i].UserId.Trim();
+
+            if (userId.Length == 0)
+            {
+                continue;
+            }
+
+            if (FacultyByUserId.ContainsKey(userId))
+            {
+                duplicateKeys++;
+                continue;
+            }
+
+            FacultyByUserId.Add(userId, facultyMembers[i]);
+        }
+
+        Department[] departments = Departments.ToArray();
+
+        for (int i = 0; i < departments.Length; i++)
+        {
+            Department department = departments[i];
+            string departmentId = department.DepartmentId.Trim();
+
+            if (departmentId.Length == 0)
+            {
+                continue;
+            }
+
+            if (DepartmentsById.ContainsKey(departmentId))
+            {
+                duplicateKeys++;
+                continue;
+            }
+
+            DepartmentsById.Add(departmentId, department);
+        }
+
+        for (int i = 0; i < departments.Length; i++)
+        {
+            Department department = departments[i];
+            string nameKey = department.DepartmentName.Trim();
+
+            if (nameKey.Length == 0)
+            {
+                continue;
+            }
+
+            if (DepartmentsByName.ContainsKey(nameKey))
+            {
+                duplicateKeys++;
+                continue;
+            }
+
+            DepartmentsByName.Add(nameKey, department);
+
+            if (!DepartmentNames.Insert(nameKey))
             {
                 duplicateKeys++;
             }

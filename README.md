@@ -4,7 +4,7 @@
 
 CampusConnect is a desktop application that brings university services into one interconnected system: people and departments, facilities and reservations, complaints, events, campus navigation, reports, and a DSA demonstration lab. The point is not to build isolated algorithm demos — every required data structure is used in a real workflow.
 
-> **Current state:** Phases 1–4 complete. The solution skeleton, all entity models/enums, validation helper, full custom DSA library and CSV file storage with startup loading are implemented and build cleanly with 120 passing tests. Phase 5 (login, authentication & roles) is next. See [ROADMAP.md](ROADMAP.md).
+> **Current state:** Phases 1–7 complete. The solution skeleton, all entity models/enums, validation helper, full custom DSA library, CSV file storage, login/authentication with service-level role checks, the role-aware dashboard/navigation shell and the students, faculty and departments modules are implemented and build cleanly with 234 passing tests. Phase 8 (facilities & reservations) is next. See [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -23,14 +23,25 @@ The original proposal mentioned C++ with Qt. The **C# WinForms blueprint superse
 
 ## Current build
 
-The startup form after Phase 4, showing the CSV data load summary:
+The redesigned sign-in screen opens into a role-aware dashboard with live counts, recent activity and navigation:
 
-![CampusConnect startup form with Phase 4 data summary](docs/screenshots/phase4-startup.png)
+![CampusConnect sign-in screen](docs/screenshots/phase6-login.png)
+
+![CampusConnect admin dashboard](docs/screenshots/phase6-dashboard.png)
+
+![CampusConnect student dashboard with role-filtered navigation](docs/screenshots/phase6-student-dashboard.png)
+
+People management now opens real modules inside the dashboard shell:
+
+![CampusConnect student management module](docs/screenshots/phase7-students-admin.png)
+
+![CampusConnect department membership module](docs/screenshots/phase7-departments-admin.png)
 
 ## Features
 
-- **Authentication & roles** — Admin, Faculty and Student dashboards with service-level authorization.
-- **People management** — students, faculty, departments; add, edit, delete, search, sort.
+- **Role-aware dashboard & shell** — sidebar, header, footer, live campus counts, recent activity, refresh and service-level authorization.
+- **Authentication & roles** — Admin, Faculty and Student sign-in; logout returns to login and clears the session.
+- **People management (Phase 7)** — students, faculty and departments with add, edit, delete/deactivate, search, sort and department membership views; indexes stay synchronized and every change persists to CSV.
 - **Facilities & reservations** — conflict detection, first-come-first-served waiting queue, promotion on cancellation.
 - **Complaints & maintenance** — priority processing with a max heap, assignment and lifecycle tracking.
 - **Events & registrations** — capacity limits, waiting lists, score rankings.
@@ -100,7 +111,7 @@ CampusConnect.sln
 
 ## Quick start
 
-> Requires Windows and the .NET 8 SDK. Run from the repository root; the current build opens the Phase 1 startup form.
+> Requires Windows and the .NET 8 SDK. Run from the repository root; the current build opens the sign-in form.
 
 ```powershell
 # Prerequisites: Windows, .NET 8 SDK, Visual Studio 2022 (or newer)
@@ -112,11 +123,11 @@ dotnet test
 dotnet run --project CampusConnect
 ```
 
-`dotnet test` must run on Windows (the test project targets `net8.0-windows`). The current build opens the Phase 1 startup form until the login flow arrives in Phase 5.
+`dotnet test` must run on Windows (the test project targets `net8.0-windows`). The current build opens `LoginForm`; successful sign-in opens `MainDashboard` with role-filtered navigation, live counts and recent activity. Students, Faculty and Departments open the real people-management modules; Admin manages records, while Faculty gets read-only directory/membership views. Signing out clears the session and returns to `LoginForm`. Modules scheduled for Phases 8–13 still open honest placeholders naming their phase and planned capabilities.
 
 See [docs/SETUP.md](docs/SETUP.md) for full instructions and troubleshooting.
 
-Demo accounts (seeded in Phase 5, do not reuse in production):
+Demo accounts (seeded in Phase 4, used by the login form; do not reuse in production):
 
 | Role | Username | Password |
 |---|---|---|

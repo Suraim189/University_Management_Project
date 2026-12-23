@@ -11,10 +11,12 @@ All entities are plain C# classes in `CampusConnect.Models`. They have no UI or 
 | Field | Type | Rules |
 |---|---|---|
 | `UserId` | `string` | Primary key, unique, stable |
-| `Username` | `string` | Required, unique, 3–30 chars |
+| `Username` | `string` | Required, unique, 3–30 chars; looked up trimmed and case-insensitively |
 | `PasswordHash` | `string` | Required, `iterations.salt.hash` (PBKDF2) |
 | `Role` | `Role` | Required |
 | `IsActive` | `bool` | Inactive users cannot log in |
+
+`Username` uniqueness and lookup are case-insensitive after trimming (`UsernameNormalizer`, ADR-014); the stored spelling is kept for display.
 
 ### `Student : User`
 
@@ -295,6 +297,8 @@ At startup, after loading the authoritative linked list per entity:
 After every mutation, update the linked list plus all affected indexes. See [ARCHITECTURE.md](ARCHITECTURE.md#in-memory-index-synchronization).
 
 > **Phase 4 status (2026-12-18):** `DataAccess/CampusDataStore` implements all entity files, the five hash-table indexes and the two BST indexes listed above. Sorted reservation trees, the complaint max heap and reservation/event waitlist queues are derived views with business rules, so they are built by their services in Phases 8–10 instead of at startup.
+>
+> **Phase 7 status (2026-12-23):** people/department services use additional synchronized indexes: `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` (case-insensitive name lookup) and `DepartmentNames` (case-insensitive `CustomBST<string>` for ordered department names), all rebuilt in `RebuildIndexes()`. Student/faculty `IsActive` is persisted in `users.csv`; `students.csv` and `faculty.csv` store role-specific fields only, so status changes always save both `users.csv` and the profile file.
 
 ## Deletion and referential integrity
 

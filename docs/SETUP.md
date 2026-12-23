@@ -38,7 +38,7 @@ dotnet build
 dotnet run --project CampusConnect
 ```
 
-Expected result in Phase 1: an empty form launches. Later phases open `LoginForm`.
+Expected result (Phase 7): `LoginForm` appears. Sign in with a demo account below; successful login opens the role-aware `MainDashboard` with live counts and recent activity. Students, Faculty and Departments open the real Phase 7 modules (Admin can edit; Faculty gets read-only directory/membership views); modules planned for Phases 8–13 show honest placeholders. Signing out returns to `LoginForm`.
 
 ## Tests
 
@@ -46,7 +46,7 @@ Expected result in Phase 1: an empty form launches. Later phases open `LoginForm
 dotnet test
 ```
 
-The test project (`CampusConnect.Tests`) contains model/validation tests (Phase 2), DSA tests (Phase 3) and CSV/storage tests (Phase 4) — **120 tests** in total. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
+The test project (`CampusConnect.Tests`) contains model/validation tests (Phase 2), DSA tests (Phase 3), CSV/storage tests (Phase 4), authentication/authorization tests (Phase 5), dashboard service tests (Phase 6) and people/department service tests (Phase 7) — **234 tests** in total. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
 
 ## Data files
 
@@ -65,7 +65,7 @@ git checkout -- CampusConnect/Data/
 
 ## Demo credentials
 
-Seeded in Phase 5; documented in [README.md](../README.md#quick-start).
+Used by the login form (hashes seeded in Phase 4); documented in [README.md](../README.md#quick-start).
 
 | Role | Username | Password |
 |---|---|---|
@@ -75,13 +75,17 @@ Seeded in Phase 5; documented in [README.md](../README.md#quick-start).
 
 Change these for any non-demo use. They are stored as PBKDF2 hashes.
 
-## First-run checklist (target after Phase 5)
+## First-run checklist (after Phase 7)
 
 - [ ] `dotnet build` succeeds with 0 errors.
-- [ ] Application launches to the expected form.
+- [ ] Application launches to the split-screen `LoginForm`.
 - [ ] `Data/` exists and seed files load.
-- [ ] Login works for all three demo roles.
-- [ ] Dashboard counts match the data.
+- [ ] Login works for all three demo roles; wrong password and inactive users are rejected with one generic message; logout returns to login.
+- [ ] Admin sidebar shows all entries; Faculty hides Facilities; Student hides Students, Faculty, Departments, Facilities and Reports.
+- [ ] Dashboard counts match the data and Recent activity lists newest first; Refresh reloads them.
+- [ ] Admin can add/edit/deactivate/delete students, faculty and departments; Faculty sees read-only directories and department membership; validation and duplicate/conflict errors are clear.
+- [ ] Department membership shows separate Students/Faculty lists and empty-state messaging; blocked deletes explain why.
+- [ ] Modules scheduled for Phases 8–13 open placeholders naming their planned phase and capabilities.
 - [ ] Restart preserves test changes.
 
 ## Troubleshooting

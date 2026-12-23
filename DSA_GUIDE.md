@@ -25,6 +25,8 @@ Phase 3 is complete (2026-12-11). Every catalog entry below is implemented and c
 
 Verification: `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. The `net8.0-windows` test host cannot run on Linux, so the suite was executed through an equivalent `net8.0` harness that links the same source files — `83 passed, 0 failed`. Run `dotnet test` on the Windows development machine to confirm on the target platform.
 
+**Phase 7 status (2026-12-23):** the custom library was reused without adding new DSA contracts. The authoritative collections remain `CustomLinkedList<T>` in `CampusDataStore`; `CustomHashTable<,>` provides student/faculty/department/user lookup; `CustomBST<string>` provides ordered views for registration numbers, faculty IDs and department names; `SortAlgorithms.MergeSort` orders directory and membership views. No prohibited built-in collection or library sort/search was introduced.
+
 ## Structure catalog
 
 | Topic | Class | File | Key operations | Complexity |
