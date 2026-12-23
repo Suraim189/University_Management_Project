@@ -18,7 +18,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 | 5 | Login, authentication & roles | ✅ | TBD | All three roles log in |
 | 6 | Dashboard & navigation shell | ✅ | Zain Ali | Role-aware shell works |
 | 7 | Students, faculty & departments | ✅ | M. Umair | CRUD + indexes synced |
-| 8 | Facilities & reservations | ⬜ | Suraim | Conflict + queue promotion |
+| 8 | Facilities & reservations | ✅ | Suraim | Conflict + queue promotion |
 | 9 | Complaints & maintenance | ⬜ | Suraim | Priority + tie-break correct |
 | 10 | Events & registrations | ⬜ | Suraim | Capacity + waitlist |
 | 11 | Campus graph & navigation | ⬜ | Zain Ali | Dijkstra/DFS/Prim pass |
@@ -125,6 +125,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 **Exit:** CRUD, search, sort, persistence and index sync verified. ✅
 
 ### Phase 8 — Facilities & reservations
+**Status:** ✅ Complete (2026-12-23) — `FacilityService`, `ReservationService`, FCFS waiting queue and revalidated promotion, Admin override with logged reason, safe stack-based undo, synchronized facility/reservation indexes, real `FacilityForm`/`ReservationForm` modules and 38 new tests (272 total).
 **Goal:** conflict-free booking with a working waitlist.
 
 - `FacilityForm` CRUD, capacity, location, active status.

@@ -23,6 +23,8 @@ Total: **19 records** loaded at startup.
 
 Phase 7 uses the seeded `users.csv`, `students.csv`, `faculty.csv` and `departments.csv` records for the people and department modules. Adding, editing, deactivating or deleting people/departments writes back to those files plus `activities.csv`; restore the full seed set with `git checkout -- CampusConnect/Data/`. Student and faculty active status is read from `users.csv` (`IsActive`).
 
+Phase 8 uses the seeded `facilities.csv` (`FCL-0001`–`FCL-0003`), `campus_locations.csv` and `reservations.csv` (`RSV-0001`, Confirmed) records for facility management and reservations. Facility edits write `facilities.csv`; booking, cancellation, waitlist and undo changes write `reservations.csv`; both append audit rows to `activities.csv`. The seeded reservation is in the past relative to the current clock, so new requests must use future start/end times. Restore runtime data with `git checkout -- CampusConnect/Data/`.
+
 ## Demo credentials
 
 `LoginForm` signs in with these accounts. The hashes below were generated with PBKDF2-HMAC-SHA256, 100,000 iterations, a random 16-byte salt and a 32-byte key, stored as `iterations.salt.hash`. Successful logins append `Login` rows to the runtime `activities.csv`.

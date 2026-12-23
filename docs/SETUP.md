@@ -38,7 +38,7 @@ dotnet build
 dotnet run --project CampusConnect
 ```
 
-Expected result (Phase 7): `LoginForm` appears. Sign in with a demo account below; successful login opens the role-aware `MainDashboard` with live counts and recent activity. Students, Faculty and Departments open the real Phase 7 modules (Admin can edit; Faculty gets read-only directory/membership views); modules planned for Phases 8–13 show honest placeholders. Signing out returns to `LoginForm`.
+Expected result (Phase 8): `LoginForm` appears. Sign in with a demo account below; successful login opens the role-aware `MainDashboard` with live counts and recent activity. Students, Faculty and Departments open the real Phase 7 modules (Admin can edit; Faculty gets read-only directory/membership views). Facilities open the Admin facility module and Reservations opens the Phase 8 booking desk (all roles may request bookings/waitlist and see the FCFS waiting list; Admin sees all rows and may override conflicts with a logged reason). Modules planned for Phases 9–13 show honest placeholders. Signing out returns to `LoginForm`.
 
 ## Tests
 
@@ -46,7 +46,7 @@ Expected result (Phase 7): `LoginForm` appears. Sign in with a demo account belo
 dotnet test
 ```
 
-The test project (`CampusConnect.Tests`) contains model/validation tests (Phase 2), DSA tests (Phase 3), CSV/storage tests (Phase 4), authentication/authorization tests (Phase 5), dashboard service tests (Phase 6) and people/department service tests (Phase 7) — **234 tests** in total. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
+The test project (`CampusConnect.Tests`) contains model/validation tests (Phase 2), DSA tests (Phase 3), CSV/storage tests (Phase 4), authentication/authorization tests (Phase 5), dashboard service tests (Phase 6), people/department service tests (Phase 7) and facility/reservation service tests (Phase 8) — **272 tests** in total. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
 
 ## Data files
 
@@ -75,7 +75,7 @@ Used by the login form (hashes seeded in Phase 4); documented in [README.md](../
 
 Change these for any non-demo use. They are stored as PBKDF2 hashes.
 
-## First-run checklist (after Phase 7)
+## First-run checklist (after Phase 8)
 
 - [ ] `dotnet build` succeeds with 0 errors.
 - [ ] Application launches to the split-screen `LoginForm`.
@@ -85,7 +85,10 @@ Change these for any non-demo use. They are stored as PBKDF2 hashes.
 - [ ] Dashboard counts match the data and Recent activity lists newest first; Refresh reloads them.
 - [ ] Admin can add/edit/deactivate/delete students, faculty and departments; Faculty sees read-only directories and department membership; validation and duplicate/conflict errors are clear.
 - [ ] Department membership shows separate Students/Faculty lists and empty-state messaging; blocked deletes explain why.
-- [ ] Modules scheduled for Phases 8–13 open placeholders naming their planned phase and capabilities.
+- [ ] Admin can add, edit, activate/deactivate and safely delete facilities; duplicate names, missing locations and non-positive capacities show clear validation messages, and facilities with any reservation cannot be deleted.
+- [ ] All roles can request future reservations; overlapping Confirmed bookings are rejected, waitlist requests appear in FCFS order, cancelling a Confirmed booking promotes the earliest eligible request, and Admin override requires/logs a reason.
+- [ ] Safe undo works for a cancellation with no promotion and for deleting a Waitlisted request, and refuses actions that would conflict or book an inactive facility.
+- [ ] Modules scheduled for Phases 9–13 open placeholders naming their planned phase and capabilities.
 - [ ] Restart preserves test changes.
 
 ## Troubleshooting

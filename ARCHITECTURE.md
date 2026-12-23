@@ -95,13 +95,13 @@ If a CSV file is missing, start with an empty collection and log a warning — d
 
 ```text
 ReservationForm
-  └─► ReservationService.Create(request)
+  └─► ReservationService.CreateReservation(session, request)
         1. authorize current session (role, ownership)
-        2. validate fields and references (user, facility, time range)
-        3. check overlap with confirmed reservations
-        4. if available  → append record, save, update indexes
-           if conflicting → enqueue waiting request
-        5. record activity
+        2. validate fields and references (facility active, future start/end)
+        3. check overlap with Confirmed reservations for that facility
+        4. if available  → append Confirmed record, save, rebuild indexes
+           if conflicting → Waitlisted record (JoinWaitlist) or Admin override with reason
+        5. record activity (single save; cancellation + promotion log a batch)
         6. return Result (success / conflict / validation error)
   └─► Form displays returned result
 ```
@@ -191,7 +191,7 @@ Phase 7 implementation (2026-12-23):
 |---|---|---|
 | `StudentService`, `FacultyService` | `Services/` | Admin create/update/activate/deactivate/hard-delete; Admin+Faculty directory search/sort; own-role profile read (`GetOwnProfile`: Student via `StudentService`, Faculty via `FacultyService`); field validation, cross-role email/username uniqueness, index sync, persistence and rollback |
 | `DepartmentService` | `Services/DepartmentService.cs` | Admin CRUD; Admin+Faculty list/search/sort and membership view; case-insensitive unique name; delete blocked while members reference it |
-| `ActivityLogger` | `Services/ActivityLogger.cs` | append one people/department audit activity and persist `activities.csv`; remove the appended row if saving fails |
+| `ActivityLogger` | `Services/ActivityLogger.cs` | append one people/department audit activity (and Phase 8's `AppendBatch` for linked activity rows) and persist `activities.csv`; remove appended rows if saving fails |
 | Profiles and DTOs | `Services/StudentProfile.cs`, `FacultyProfile.cs`, `DepartmentProfile.cs`, `DepartmentMember.cs`, `DepartmentMembers.cs`, `PeopleRequests.cs` | safe copies for forms and explicit create/update request objects |
 | Exceptions | `Utilities/DuplicateException.cs`, `ConflictException.cs`, `NotFoundException.cs` | typed service errors (`DuplicateException.FieldName` lets forms focus the field) |
 | Indexes | `DataAccess/CampusDataStore.cs` | `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` (case-insensitive) and `DepartmentNames` BST, rebuilt by `RebuildIndexes()` |
@@ -200,9 +200,24 @@ Phase 7 implementation (2026-12-23):
 
 Phase 7 mutation transaction: validate and snapshot affected values/positions, mutate the authoritative linked lists, call `RebuildIndexes()`, save the affected CSVs (people: `users.csv` + `students.csv` or `faculty.csv`; department: `departments.csv`), then append/save the activity. On `StorageException` the service restores the in-memory records and saved files, rebuilds indexes and rethrows. `MainDashboard` loads `StudentForm`/`FacultyForm`/`DepartmentForm` as visible child controls in the existing content host; `DataChanged` refreshes the dashboard footer.
 
+Phase 8 implementation (2026-12-23):
+
+| Class | File | Responsibility |
+|---|---|---|
+| `FacilityService` | `Services/FacilityService.cs` | Admin create/update/activate/deactivate/delete and location choices; all signed-in roles list/search/sort/find facilities; unique case-insensitive names, required location, positive capacity; delete blocked by any referencing reservation; index sync, persistence and rollback |
+| `ReservationService` | `Services/ReservationService.cs` | authenticated list/search/sort/find/create/cancel/delete-waitlisted/FCFS waiting list/undo; owner-or-Admin visibility and management; future start/end validation; overlap rejection against `Confirmed` bookings; waitlist creation; Admin conflict override with required/logged reason; revalidated earliest-eligible promotion; `CustomStack` undo for safe actions; index sync, persistence and rollback |
+| `FacilityProfile`, `FacilityLocationOption`, `FacilityRequests.cs` | `Services/` | safe facility view copies, campus location choices and create/update request DTOs |
+| `ReservationProfile`, `ReservationRequests.cs`, `ReservationResults.cs` | `Services/` | safe reservation view copies, create request DTO and cancellation/undo result objects |
+| `ActivityLogger.AppendBatch` | `Services/ActivityLogger.cs` | append linked activity rows (e.g., cancellation + promotion) with one `activities.csv` save and rollback on failure |
+| Indexes | `DataAccess/CampusDataStore.cs` | `FacilitiesById`, `FacilitiesByName` (case-insensitive), `FacilityNames` BST and `ReservationsByStartTime` BST (`StartTime`, then `ReservationId`), rebuilt by `RebuildIndexes()` |
+| `FacilityForm`, `ReservationForm` | `Forms/` | Phase 8 modules with list/search/sort grids, inline validation/result banners, role-aware controls, FCFS waiting-list grid and confirmation dialogs for destructive/cancel actions |
+| Wiring | `Program.cs`, `Forms/LoginForm.cs`, `Forms/MainDashboard.cs` | construct and inject `FacilityService`/`ReservationService`; open real forms for Facilities and Reservations and refresh the dashboard footer on `DataChanged` |
+
+Phase 8 mutation transaction: validate and snapshot affected values/statuses/positions, mutate the authoritative linked lists, call `RebuildIndexes()`, save `facilities.csv` or `reservations.csv`, then append/save activity rows. Cancel + promotion changes two records and logs two activity rows through `ActivityLogger.AppendBatch` with one save. On `StorageException` the service restores all changed in-memory records/positions, rebuilds indexes, rewrites the previous CSV and rethrows. Waitlisted FCFS queues are built on demand in `ReservationService` with `CustomQueue<Reservation>` from `Waitlisted` rows ordered by `(CreatedAt, ReservationId)`; undo actions are held in a per-service `CustomStack<ReservationUndoAction>` (not persisted).
+
 ## UI shell
 
-- One `MainDashboard` per login. Child modules load into the content panel (`_contentHost`) as visible user controls or forms; Students, Faculty and Departments now load the Phase 7 forms, while later modules load `ModulePlaceholderView`; no duplicate dashboard windows are opened.
+- One `MainDashboard` per login. Child modules load into the content panel (`_contentHost`) as visible user controls or forms; Students, Faculty, Departments, Facilities and Reservations now load their Phase 7/8 forms, while later modules load `ModulePlaceholderView`; no duplicate dashboard windows are opened.
 - Navigation visibility follows the role, but service-level checks remain the real authority:
   - All roles: Dashboard, Reservations, Complaints, Events, Campus Navigation, DSA Lab.
   - Admin/Faculty: Students, Faculty, Departments, Reports.

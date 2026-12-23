@@ -78,14 +78,16 @@ If the WinForms project cannot be referenced cleanly by the test runner, extract
 
 > **Implemented and green (Phase 7):** 48 automated tests cover people and department rules: `StudentServiceTests` (19), `FacultyServiceTests` (16) and `DepartmentServiceTests` (13). They cover role authorization, validation, duplicate checks, search/sort/BST ordering, department membership, safe delete/conflict rules, activity logging, index synchronization and persistence rollback. **Total suite after Phase 7: 234 tests** (runnable on Linux through the `net8.0` core harness; Windows `dotnet test` remains a final check).
 
+> **Implemented and green (Phase 8):** 38 automated tests cover facility and reservation rules: `FacilityServiceTests` (14) and `ReservationServiceTests` (24). They cover role/session authorization, facility validation/duplicate checks/search/sort/BST ordering/delete rules/activity rollback, future time validation, exact/partial overlap rejection with allowed back-to-back boundaries, waitlist creation, Admin override role/reason/logging, FCFS promotion by `CreatedAt`/ID, skipping ineligible waitlisted requests, safe stack undo and revalidation conflicts/inactive/past slots, owner/Admin cancel and visibility, waiting-list queue order, index sync and storage rollback. **Total suite after Phase 8: 272 tests** (runnable on Linux through the `net8.0` core harness; Windows `dotnet test` remains a final check).
+
 | Module | Cases |
 |---|---|
 | Authentication | Valid/invalid password, unknown user, inactive user, role session, logout |
 | Dashboard & shell | Unauthenticated calls rejected; counts match live lists and only eligible states; counts update after list mutation; recent activity newest-first with deterministic tie-break; limit validation; role-filtered navigation and logout checked manually in the UI smoke run |
 | People (implemented Phase 7) | Add/edit/deactivate, duplicate ID/email, search by ID, sorted view, delete blocked by references, role checks, storage rollback |
 | Departments (implemented Phase 7) | Add/edit, duplicate name (case-insensitive), delete with members blocked, Student/Faculty member lists, role checks |
-| Facilities | CRUD, capacity 0 rejected, inactive cannot be booked |
-| Reservations | Free slot, exact overlap, partial overlap, back-to-back boundary (`end == start` allowed), cancel, waitlist order, promotion, no eligible waitlist |
+| Facilities (implemented Phase 8) | CRUD, duplicate name/ID, capacity > 0, location exists, inactive cannot be booked, delete blocked by any reservation, search/sort/BST ordering, role checks, activity logging, storage rollback |
+| Reservations (implemented Phase 8) | Free slot, exact/partial overlap rejected, back-to-back boundary (`end == start` allowed), future validation, missing/inactive facility rejected, waitlist order, Admin override role/reason/logging, FCFS promotion/skip ineligible/no eligible, cancel/delete/visibility/ownership, stack undo revalidation, storage rollback |
 | Complaints | Submit, priority order, tie-break by time, assign, resolve, heap excludes resolved, stale heap entry not processed |
 | Events | Capacity 1, fill capacity, waitlist, cancel + promotion, duplicate registration, ranking order |
 | Navigation | Known small graph path/distance, unreachable pair, DFS visited set, Prim total |
@@ -110,7 +112,7 @@ If the WinForms project cannot be referenced cleanly by the test runner, extract
 
 > **Implemented and green (Phase 5):** 55 new automated tests cover PBKDF2 hashing and malformed hashes, ID generation, username normalization, `AuthorizationService` role checks, valid/invalid/unknown/inactive logins, login activity persistence and rollback, and all three seeded demo accounts (`PasswordHasherTests`, `IdGeneratorTests`, `UsernameNormalizerTests`, `AuthorizationServiceTests`, `AuthenticationServiceTests`).
 
-**Total suite after Phase 7:** 234 tests (32 models + 51 DSA + 37 storage + 55 authentication + 11 dashboard + 48 people/departments). Run `dotnet test` on Windows; on Linux the core suite is run through a `net8.0` harness because the test project targets `net8.0-windows`.
+**Total suite after Phase 8:** 272 tests (32 models + 51 DSA + 37 storage + 55 authentication + 11 dashboard + 48 people/departments + 38 facilities/reservations). Run `dotnet test` on Windows; on Linux the core suite is run through a `net8.0` harness because the test project targets `net8.0-windows`.
 
 - Password hash is never stored or logged in plain text.
 - Inactive users cannot log in.
@@ -126,9 +128,8 @@ Run this end-to-end on a clean data set before the final demo:
 2. Log in as Admin → dashboard with live counts.
 3. Add a student; search by registration number; sorted view correct.
 4. Add a faculty member and a department assignment.
-5. Create a facility reservation; create a conflicting one → waitlist.
-6. Cancel the confirmed booking → first waitlisted request promoted.
-7. Submit complaints with different priorities; process the highest-priority eligible one.
+5. Create a facility reservation; create a conflicting one → waitlist. Cancel the confirmed booking → first eligible waitlisted request promoted; verify Admin override requires a reason and logs it.
+6. Submit complaints with different priorities; process the highest-priority eligible one.
 8. Create an event, fill capacity, register one more → waitlist; cancel and promote.
 9. Find a campus route with Dijkstra; show DFS and Prim results.
 10. Perform a supported update, undo it, redo it.

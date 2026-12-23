@@ -286,12 +286,14 @@ At startup, after loading the authoritative linked list per entity:
 | Hash table (students) | `RegistrationNo` → `Student` | all students |
 | Hash table (faculty) | `FacultyId` → `Faculty` | all faculty |
 | Hash table (users) | `Username` → `User` | all users |
+| Hash table (facilities) | `FacilityId` → `Facility`; case-insensitive `Name` → `Facility` | all facilities |
 | Hash table (reservations) | `ReservationId` → `Reservation` | all reservations |
 | Hash table (complaints) | `ComplaintId` → `Complaint` | all complaints |
 | BST (students/faculty) | name or registration no. | eligible records |
-| BST (reservations) | `StartTime` | non-cancelled records |
+| BST (facility names) | case-insensitive `Name` | all facilities |
+| BST (reservation start times) | `(StartTime, ReservationId)` | all reservations (deterministic tie-break) |
 | Max heap (complaints) | `(Priority, CreatedAt, sequence)` | eligible open complaints |
-| Queue (reservations / events) | `CreatedAt`/`RegisteredAt` | waitlisted requests |
+| Queue (reservations / events) | `CreatedAt` then ID / `RegisteredAt` | reservations: Waitlisted requests for one facility, built on demand by `ReservationService`; event waitlists later |
 | Min heap (graph) | distance | Dijkstra runtime |
 
 After every mutation, update the linked list plus all affected indexes. See [ARCHITECTURE.md](ARCHITECTURE.md#in-memory-index-synchronization).
@@ -299,6 +301,8 @@ After every mutation, update the linked list plus all affected indexes. See [ARC
 > **Phase 4 status (2026-12-18):** `DataAccess/CampusDataStore` implements all entity files, the five hash-table indexes and the two BST indexes listed above. Sorted reservation trees, the complaint max heap and reservation/event waitlist queues are derived views with business rules, so they are built by their services in Phases 8–10 instead of at startup.
 >
 > **Phase 7 status (2026-12-23):** people/department services use additional synchronized indexes: `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` (case-insensitive name lookup) and `DepartmentNames` (case-insensitive `CustomBST<string>` for ordered department names), all rebuilt in `RebuildIndexes()`. Student/faculty `IsActive` is persisted in `users.csv`; `students.csv` and `faculty.csv` store role-specific fields only, so status changes always save both `users.csv` and the profile file.
+>
+> **Phase 8 status (2026-12-23):** `CampusDataStore` now also maintains `FacilitiesById`, `FacilitiesByName` (case-insensitive), `FacilityNames` (`CustomBST<string>`, case-insensitive), and `ReservationsByStartTime` (`CustomBST<Reservation>` ordered by `StartTime` then `ReservationId`) in `RebuildIndexes()`. The reservation waiting queue is a derived view, not stored in the data store: `ReservationService` collects `Waitlisted` requests for one facility, sorts them by `(CreatedAt, ReservationId)` and builds a `CustomQueue<Reservation>` for display and promotion. Facility names are unique case-insensitively; facilities with any referencing reservation (any status) cannot be deleted and should be deactivated instead.
 
 ## Deletion and referential integrity
 
@@ -306,9 +310,9 @@ After every mutation, update the linked list plus all affected indexes. See [ARC
 |---|---|
 | Delete a student/faculty | Prefer **deactivate** (`IsActive = false`); keep historical reservations/complaints/registrations |
 | Delete a department | Block if students or faculty reference it; require reassignment first |
-| Delete a facility | Block if active reservations exist; prefer deactivation |
+| Delete a facility | Block if any reservation (any status) references it; prefer deactivation |
 | Delete an event | Block if registrations exist; cancel event instead |
-| Delete a reservation | Allowed only for owner/admin and not completed; promote waitlist if it was confirmed |
+| Delete a reservation | Only `Waitlisted` requests may be deleted by owner/Admin; `Confirmed`/`Pending` bookings must be cancelled; deleting a waitlisted request is undoable |
 | Delete a complaint | Not allowed; close/resolve instead |
 | Delete a location | Block if a facility or edge references it |
 

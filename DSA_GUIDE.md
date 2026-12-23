@@ -27,6 +27,8 @@ Verification: `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. The `ne
 
 **Phase 7 status (2026-12-23):** the custom library was reused without adding new DSA contracts. The authoritative collections remain `CustomLinkedList<T>` in `CampusDataStore`; `CustomHashTable<,>` provides student/faculty/department/user lookup; `CustomBST<string>` provides ordered views for registration numbers, faculty IDs and department names; `SortAlgorithms.MergeSort` orders directory and membership views. No prohibited built-in collection or library sort/search was introduced.
 
+**Phase 8 status (2026-12-23):** the custom library was reused without adding new DSA contracts. `FacilityService` uses `CustomHashTable<,>` for ID/name lookup and `CustomBST<string>` for case-insensitive ordered facility names; `ReservationService` uses `CustomBST<Reservation>` for start-time ordered views, `CustomQueue<Reservation>` for FCFS waiting lists (`CreatedAt`, then `ReservationId`), `CustomStack<ReservationUndoAction>` for safe LIFO undo, and `SortAlgorithms.MergeSort` for list/search ordering. `ActivityLogger.AppendBatch` appends cancellation and promotion audit rows with one CSV save and rollback. No prohibited built-in collection or library sort/search was introduced.
+
 ## Structure catalog
 
 | Topic | Class | File | Key operations | Complexity |

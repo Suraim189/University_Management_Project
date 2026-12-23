@@ -50,7 +50,7 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 
 ## 2. Dashboard & shell (`MainDashboard`)
 
-**Status:** implemented in Phase 6. Dashboard counts and recent activity come from `DashboardService`. Students, Faculty and Departments open their Phase 7 forms; modules scheduled for Phases 8–13 open `ModulePlaceholderView`, which states the phase and planned capabilities without pretending to work.
+**Status:** implemented in Phase 6. Dashboard counts and recent activity come from `DashboardService`. Students, Faculty and Departments open their Phase 7 forms; Facilities and Reservations open their Phase 8 forms; modules scheduled for Phases 9–13 open `ModulePlaceholderView`, which states the phase and planned capabilities without pretending to work.
 
 **Purpose:** role-aware home and navigation container.
 
@@ -103,27 +103,36 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 
 ## 4. Facilities & Reservations
 
+**Status:** implemented in Phase 8.
+
 **Screens:** `FacilityForm`, `ReservationForm`.
 
+**Access:** Admin manages facilities (create/edit/activate/deactivate/safe delete). Every signed-in role may read the facility list and request/cancel/manage their own reservations; Admin sees all reservations, may cancel any reservation and may override a conflict with a required reason.
+
 **Facility rules**
-- Name unique; capacity > 0; location must exist; active flag controls bookability.
-- Deactivate rather than delete if reservations exist.
+- Name unique (case-insensitive, max 150 chars), type required, capacity > 0, location must exist in `campus_locations.csv`.
+- Explicit Facility IDs are allowed on create when unique; blank IDs auto-generate (`FCL-####`) and IDs never change on edit.
+- Active flag controls bookability: inactive facilities cannot be booked, even by Admin override.
+- Deactivate rather than delete if any reservation references the facility; hard delete is blocked with `ConflictException` while any reservation (any status) references it.
+- Forms provide search, sort/direction, banner feedback and Admin-only editing controls; every mutation logs an activity and rolls back memory/indexes/files on storage failure.
 
 **Reservation flow**
-1. Choose facility, date, start and end time.
-2. Validate: start < end, no past bookings (policy), facility active.
-3. Check overlap against **Confirmed** reservations for that facility.
-4. If free → create `Confirmed` reservation.
-5. If conflicting → offer waiting list; create `Waitlisted` request with creation order.
-6. Cancellation → mark `Cancelled`; if a slot frees, promote the earliest eligible waitlisted request to `Confirmed` (validate again first).
+1. Choose facility, start and end in `yyyy-MM-dd HH:mm` (future start, `start < end`; default times rejected).
+2. Check the facility exists, is active, then check overlap against **Confirmed** reservations for that facility using half-open intervals (`newStart < existingEnd && newEnd > existingStart`); back-to-back bookings (`end == start`) are allowed.
+3. If free → create a `Confirmed` reservation.
+4. If conflicting and `JoinWaitlist` is selected → create a `Waitlisted` request with `CreatedAt` order.
+5. If conflicting and an Admin enables override → require a non-blank reason, save as `Confirmed`, and log a `ReservationOverride` activity containing the conflict/reservation and reason.
+6. Cancellation → mark `Cancelled`; cancelling a `Confirmed` booking builds a FCFS queue for that facility and promotes the earliest **eligible** `Waitlisted` request after revalidation (future slot, active facility, still no overlap), skipping ineligible requests.
+7. Cancellation and promotion run as one transaction with two audit rows; a storage failure restores both statuses, indexes and CSV.
 
-**Rules**
-- Overlap test: `newStart < existingEnd && newEnd > existingStart`.
-- Queue is strictly first-come-first-served by `CreatedAt` (then ID).
-- Admin can override with an explicit reason; log the override.
-- Undo is supported only for safe operations (e.g., cancel if no one was promoted; delete pending request).
+**Waitlist & undo rules**
+- Queue order is strictly first-come, first-served by `CreatedAt`, then `ReservationId`; the grid shows the FCFS position for the selected facility.
+- Only `Waitlisted` requests can be deleted; `Confirmed`/`Pending` bookings must be cancelled instead.
+- Stack-based undo supports only safe operations: cancelling when nobody was promoted (including cancelling a `Waitlisted` request) and deleting a `Waitlisted` request. Undo revalidates facility active status, future start time and conflicts before restoring; it rejects unsafe restores with `ConflictException`.
+- Undo entries live in the `ReservationService` instance stack (not persisted across restart); Admin may undo any entry, other users only their own, and LIFO ordering means only the latest entry is offered. Cancelling when a promotion happened is not pushed on the undo stack.
+- Admin/Faculty/Student visibility: Admin sees/cancels all rows; Faculty and Student see/cancel/delete/undo only their own.
 
-**DSA:** queue (waitlist), linked list (records), hash table (ID lookup), BST/sort (date/facility views), stack (undo).
+**DSA:** queue (waitlist), linked list (records and result lists), hash table (ID/name lookup), BST/sort (facility names, reservation start-time views and grid sorting), stack (undo).
 
 ---
 

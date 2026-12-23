@@ -9,8 +9,9 @@ Instructions for AI coding assistants (and humans acting as one) working on Camp
 - **Phase 5 is implemented:** PBKDF2 `PasswordHasher`, `AuthenticationService`/`LoginSession`/`AuthorizationService`, `LoginForm`, login activity logging and 55 more tests.
 - **Phase 6 is implemented:** `Forms/UI/` custom design system, redesigned `LoginForm`, role-aware `MainDashboard` shell, `DashboardService`/`DashboardSummary`, `DashboardHomeView`, `ModulePlaceholderView` and 11 more tests. Temporary `SessionForm` was removed.
 - **Phase 7 is implemented:** `StudentService`, `FacultyService`, `DepartmentService`, typed duplicate/conflict/not-found exceptions, `ActivityLogger`, expanded people/department indexes in `CampusDataStore`, real `StudentForm`/`FacultyForm`/`DepartmentForm` (including department membership views) wired into `MainDashboard`, and 48 more tests (234 total).
+- **Phase 8 is implemented:** `FacilityService` and `ReservationService` (Facility CRUD, FCFS waiting queue and promotion with revalidation, Admin conflict override with logged reason, safe stack-based undo, reservation start-time views), expanded facility/reservation indexes in `CampusDataStore`, batched `ActivityLogger`, real `FacilityForm`/`ReservationForm` wired into `MainDashboard`, and 38 more tests (272 total).
 - `dotnet build` succeeds. `dotnet test` must run on Windows (the test project targets `net8.0-windows`).
-- Implementation continues at **Phase 8 (facilities & reservations)** in [ROADMAP.md](ROADMAP.md).
+- Implementation continues at **Phase 9 (complaints & maintenance)** in [ROADMAP.md](ROADMAP.md).
 - Do not invent existing files or commands. If a dependency file is missing, ask for it or generate it explicitly as part of the requested task.
 
 ## Source of truth

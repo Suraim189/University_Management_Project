@@ -4,7 +4,7 @@
 
 CampusConnect is a desktop application that brings university services into one interconnected system: people and departments, facilities and reservations, complaints, events, campus navigation, reports, and a DSA demonstration lab. The point is not to build isolated algorithm demos — every required data structure is used in a real workflow.
 
-> **Current state:** Phases 1–7 complete. The solution skeleton, all entity models/enums, validation helper, full custom DSA library, CSV file storage, login/authentication with service-level role checks, the role-aware dashboard/navigation shell and the students, faculty and departments modules are implemented and build cleanly with 234 passing tests. Phase 8 (facilities & reservations) is next. See [ROADMAP.md](ROADMAP.md).
+> **Current state:** Phases 1–8 complete. The solution skeleton, all entity models/enums, validation helper, full custom DSA library, CSV file storage, login/authentication with service-level role checks, the role-aware dashboard/navigation shell, the students/faculty/departments modules and the facilities/reservations modules are implemented and build cleanly with 272 passing tests. Phase 9 (complaints & maintenance) is next. See [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -37,12 +37,18 @@ People management now opens real modules inside the dashboard shell:
 
 ![CampusConnect department membership module](docs/screenshots/phase7-departments-admin.png)
 
+Facilities and reservations open real modules with waiting-list and override feedback:
+
+![CampusConnect facilities module](docs/screenshots/phase8-facilities-admin.png)
+
+![CampusConnect reservation waiting list](docs/screenshots/phase8-reservations-waitlist.png)
+
 ## Features
 
 - **Role-aware dashboard & shell** — sidebar, header, footer, live campus counts, recent activity, refresh and service-level authorization.
 - **Authentication & roles** — Admin, Faculty and Student sign-in; logout returns to login and clears the session.
 - **People management (Phase 7)** — students, faculty and departments with add, edit, delete/deactivate, search, sort and department membership views; indexes stay synchronized and every change persists to CSV.
-- **Facilities & reservations** — conflict detection, first-come-first-served waiting queue, promotion on cancellation.
+- **Facilities & reservations (Phase 8)** — Admin facility CRUD with unique names, capacity/location validation and activate/deactivate; booking requests with overlap rejection, FCFS waiting queue, promotion on cancellation, Admin override with a logged reason and safe undo.
 - **Complaints & maintenance** — priority processing with a max heap, assignment and lifecycle tracking.
 - **Events & registrations** — capacity limits, waiting lists, score rankings.
 - **Campus navigation** — weighted graph, DFS reachability, Dijkstra shortest path, Prim minimum spanning tree.
@@ -123,7 +129,7 @@ dotnet test
 dotnet run --project CampusConnect
 ```
 
-`dotnet test` must run on Windows (the test project targets `net8.0-windows`). The current build opens `LoginForm`; successful sign-in opens `MainDashboard` with role-filtered navigation, live counts and recent activity. Students, Faculty and Departments open the real people-management modules; Admin manages records, while Faculty gets read-only directory/membership views. Signing out clears the session and returns to `LoginForm`. Modules scheduled for Phases 8–13 still open honest placeholders naming their phase and planned capabilities.
+`dotnet test` must run on Windows (the test project targets `net8.0-windows`). The current build opens `LoginForm`; successful sign-in opens `MainDashboard` with role-filtered navigation, live counts and recent activity. Students, Faculty and Departments open the real people-management modules; Facilities and Reservations open the Phase 8 facility and booking modules. Admin manages records and may override conflicts with a reason; Faculty and Students get read-only people directories and their own reservation rows. Signing out clears the session and returns to `LoginForm`. Modules scheduled for Phases 9–13 still open honest placeholders naming their phase and planned capabilities.
 
 See [docs/SETUP.md](docs/SETUP.md) for full instructions and troubleshooting.
 
