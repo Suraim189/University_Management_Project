@@ -139,7 +139,7 @@ public sealed class StudentService
 
     /// <summary>
     /// Creates a login account and student profile, validates every field,
-    /// checks duplicates, updates all indexes, saves both CSV files and logs
+    /// checks duplicates, updates all indexes, saves both text data files and logs
     /// the activity. On a storage failure both memory and files are restored.
     /// </summary>
     public StudentProfile CreateStudent(LoginSession? session, StudentCreateRequest request)
@@ -775,7 +775,7 @@ public sealed class StudentService
         {
             throw new StorageException(
                 originalException.Message
-                + " The in-memory data was restored, but the previous CSV files "
+                + " The in-memory data was restored, but the previous text data files "
                 + "could not be rewritten: " + restoreException.Message,
                 originalException);
         }

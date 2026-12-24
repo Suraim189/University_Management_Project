@@ -70,7 +70,7 @@ A rehearsed, ~15-minute end-to-end demo that proves every required topic. Rehear
 ### 9. Persistence (1 min)
 - Log out, close the app, reopen.
 - Log in and show that data survived and indexes rebuilt.
-- **Talking point:** CSV round-trip with escaping, atomic writes, startup index rebuild.
+- **Talking point:** text-file round-trip with escaping, atomic writes, startup index rebuild.
 
 ## Fallback plan
 

@@ -6,7 +6,7 @@ namespace CampusConnect.Services;
 
 /// <summary>
 /// Shared helper used by services to append one audit activity and persist
-/// <c>activities.csv</c>. If the save fails, the appended rows are removed so
+/// <c>activities.txt</c>. If the save fails, the appended rows are removed so
 /// the in-memory list never differs from the file.
 /// </summary>
 internal static class ActivityLogger
@@ -27,7 +27,7 @@ internal static class ActivityLogger
 
     /// <summary>
     /// Appends a batch of activity rows and saves the file once. A single save
-    /// keeps linked cancellation/promotion records consistent with the CSV.
+    /// keeps linked cancellation/promotion records consistent with the text file.
     /// </summary>
     public static void AppendBatch(
         CampusDataStore store,

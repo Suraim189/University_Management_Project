@@ -3,14 +3,15 @@ using CampusConnect.Utilities;
 namespace CampusConnect.DataAccess;
 
 /// <summary>
-/// Reads and writes a <see cref="CsvTable"/>.
+/// Reads and writes a <see cref="CsvTable"/> using comma-separated text
+/// stored in <c>.txt</c> data files.
 /// The actual file safety work is done by <see cref="FileManager"/>.
 /// </summary>
 public static class CsvFile
 {
     /// <summary>
-    /// Reads a CSV file. A missing file returns an empty table.
-    /// Invalid CSV text throws <see cref="StorageException"/> so the caller can
+    /// Reads a comma-separated text file. A missing file returns an empty table.
+    /// Invalid comma-separated text throws <see cref="StorageException"/> so the caller can
     /// report the file name and continue with the other files.
     /// </summary>
     public static CsvTable Read(string filePath)
@@ -31,7 +32,7 @@ public static class CsvFile
         catch (FormatException exception)
         {
             throw new StorageException(
-                "The file '" + filePath + "' is not valid CSV. " + exception.Message,
+                "The file '" + filePath + "' is not valid comma-separated text. " + exception.Message,
                 exception);
         }
 

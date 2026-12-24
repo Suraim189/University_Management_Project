@@ -148,7 +148,7 @@ List gaps with file names and a minimal fix for each.
 - `List<T>`/`Dictionary<,>` hidden inside a "custom" structure.
 - `OrderBy` used for report sorting.
 - Services showing `MessageBox`.
-- Forms reading/writing CSV.
+- Forms reading/writing data files.
 - Duplicate model definitions or renamed fields without approval.
 - Silent data loss or swallowed exceptions.
 - Claimed test results without running tests.

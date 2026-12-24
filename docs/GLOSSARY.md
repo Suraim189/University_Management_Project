@@ -8,7 +8,7 @@
 | **Authoritative collection** | The single in-memory collection that owns the records for an entity; all indexes derive from it. |
 | **BST** | Binary Search Tree — ordered tree with left < node < right; average O(log n) search. |
 | **CRUD** | Create, Read, Update, Delete. |
-| **CSV** | Comma-separated values text format; here RFC 4180-style with quoting/escaping. |
+| **Comma-separated text** | RFC 4180-style rows stored inside `.txt` data files, with quoting/escaping for commas, quotes and line breaks. |
 | **DFS** | Depth-First Search — explore as deep as possible before backtracking; O(V+E). |
 | **Dijkstra** | Shortest-path algorithm for graphs with non-negative weights; O((V+E) log V) with a binary heap. |
 | **DSA** | Data Structures and Algorithms. |
@@ -24,8 +24,8 @@
 | **PBKDF2** | Password-Based Key Derivation Function 2; used with salt + many iterations to hash passwords. |
 | **Prim** | MST algorithm that grows a tree from a start vertex using the cheapest crossing edge (min heap). |
 | **Queue** | FIFO structure used for reservation/event waiting lists. |
-| **Repository** | DataAccess class that loads/saves one entity from/to CSV. |
-| **RFC 4180** | Common CSV format rules, including quoting fields with commas/quotes/newlines. |
+| **Repository** | DataAccess class that loads/saves one entity from/to its `.txt` data file. |
+| **RFC 4180** | Common comma-separated text format rules, including quoting fields with commas/quotes/newlines. |
 | **Rollback** | Reverting in-memory changes when validation or persistence fails, so state stays consistent. |
 | **Seed data** | Committed sample records used for demos and tests. |
 | **Separate chaining** | Collision resolution where each bucket holds a linked list of entries. |

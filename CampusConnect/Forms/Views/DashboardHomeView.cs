@@ -173,7 +173,7 @@ public sealed class DashboardHomeView : UserControl
         _snapshotPill.BackColor = Theme.Surface;
         _snapshotPill.FillColor = Theme.Accent;
         _snapshotPill.Height = 22;
-        _snapshotPill.Text = "LOCAL CSV";
+        _snapshotPill.Text = "LOCAL TXT";
         _snapshotPill.Location = new Point(260, 18);
         _snapshotCard.Controls.Add(_snapshotPill);
 

@@ -57,7 +57,7 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 **Contents**
 - Sidebar with brand header, role-filtered navigation entries, user avatar/name/role card and sign-out button.
 - Header with current module title/subtitle, date and Refresh button.
-- Footer with CSV data status, record count and signed-in user/time.
+- Footer with text data status, record count and signed-in user/time.
 - Dashboard home: greeting banner, six live statistic cards (students, faculty, active facilities, today's reservations, open complaints, upcoming events), recent activity and system snapshot.
 - Content panel loading child forms/controls; no duplicate dashboard windows.
 
@@ -89,13 +89,13 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 - IDs are auto-generated when omitted and never change on edit.
 - Deactivation keeps history and blocks login; hard delete is allowed only when no reservation, complaint or event registration references the account, otherwise `ConflictException` explains why and suggests deactivation.
 - Exact registration/faculty ID search uses the hash table; unfiltered ordering by ID walks the BST; other views/sorts use custom `SortAlgorithms.MergeSort` (tie-break by ID).
-- Every mutation updates the linked lists, rebuilds all indexes, persists `users.csv` plus `students.csv`/`faculty.csv`, logs an activity and rolls back memory/indexes/files on a storage failure.
+- Every mutation updates the linked lists, rebuilds all indexes, persists `users.txt` plus `students.txt`/`faculty.txt`, logs an activity and rolls back memory/indexes/files on a storage failure.
 
 **Department rules**
 - Unique name (case-insensitive) and stable IDs.
 - Cannot delete while students or faculty reference it; the conflict message reports current counts.
 - Members view separates students and faculty for the selected department, sorted by full name then member ID via custom merge sort; empty departments show an honest empty state.
-- Every mutation rebuilds `DepartmentsById`, `DepartmentsByName` and the `DepartmentNames` BST, persists `departments.csv`, logs an activity and rolls back on failure.
+- Every mutation rebuilds `DepartmentsById`, `DepartmentsByName` and the `DepartmentNames` BST, persists `departments.txt`, logs an activity and rolls back on failure.
 
 **DSA:** linked list (primary), hash table (lookup), BST (ordered), custom search/sort.
 
@@ -110,7 +110,7 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 **Access:** Admin manages facilities (create/edit/activate/deactivate/safe delete). Every signed-in role may read the facility list and request/cancel/manage their own reservations; Admin sees all reservations, may cancel any reservation and may override a conflict with a required reason.
 
 **Facility rules**
-- Name unique (case-insensitive, max 150 chars), type required, capacity > 0, location must exist in `campus_locations.csv`.
+- Name unique (case-insensitive, max 150 chars), type required, capacity > 0, location must exist in `campus_locations.txt`.
 - Explicit Facility IDs are allowed on create when unique; blank IDs auto-generate (`FCL-####`) and IDs never change on edit.
 - Active flag controls bookability: inactive facilities cannot be booked, even by Admin override.
 - Deactivate rather than delete if any reservation references the facility; hard delete is blocked with `ConflictException` while any reservation (any status) references it.
@@ -123,7 +123,7 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 4. If conflicting and `JoinWaitlist` is selected → create a `Waitlisted` request with `CreatedAt` order.
 5. If conflicting and an Admin enables override → require a non-blank reason, save as `Confirmed`, and log a `ReservationOverride` activity containing the conflict/reservation and reason.
 6. Cancellation → mark `Cancelled`; cancelling a `Confirmed` booking builds a FCFS queue for that facility and promotes the earliest **eligible** `Waitlisted` request after revalidation (future slot, active facility, still no overlap), skipping ineligible requests.
-7. Cancellation and promotion run as one transaction with two audit rows; a storage failure restores both statuses, indexes and CSV.
+7. Cancellation and promotion run as one transaction with two audit rows; a storage failure restores both statuses, indexes and the text data files.
 
 **Waitlist & undo rules**
 - Queue order is strictly first-come, first-served by `CreatedAt`, then `ReservationId`; the grid shows the FCFS position for the selected facility.

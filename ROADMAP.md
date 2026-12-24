@@ -75,16 +75,16 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 **Exit:** all tests pass; no prohibited built-in collection or sort/search is used (code review).
 
 ### Phase 4 — File storage & startup loading
-**Status:** ✅ Complete (2026-12-18) — repositories, RFC 4180 CSV, atomic writes + `.bak`, startup load, indexes, seed data and 37 tests.
-**Goal:** durable CSV persistence with safe I/O.
+**Status:** ✅ Complete (2026-12-18) — repositories, RFC 4180 comma-separated text, atomic writes + `.bak`, startup load, indexes, seed data and 37 tests.
+**Goal:** durable `.txt` text-file persistence with safe I/O.
 
 - Repository interfaces/classes and `FileManager`.
-- RFC 4180-safe CSV reader/writer; ISO dates; enum/bool handling.
+- RFC 4180-safe text-file reader/writer; ISO dates; enum/bool handling.
 - Read/write all entities in [DATA_MODEL.md](DATA_MODEL.md).
 - Seed/demo data; tolerate missing or empty files.
 - Rebuild all indexes at startup; atomic writes (`.tmp` → replace) and `.bak`.
 
-**Deliverable:** `DataAccess/`, `Data/*.csv`.
+**Deliverable:** `DataAccess/`, `Data/*.txt`.
 **Exit:** restart preserves data; missing files don't crash; indexes rebuild.
 
 ### Phase 5 — Login, authentication & roles

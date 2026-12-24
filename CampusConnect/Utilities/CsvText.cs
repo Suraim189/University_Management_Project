@@ -4,9 +4,10 @@ using CampusConnect.DataStructures;
 namespace CampusConnect.Utilities;
 
 /// <summary>
-/// Hand-written RFC 4180 CSV text helpers.
+/// Hand-written RFC 4180 comma-separated text helpers used by the <c>.txt</c>
+/// data files.
 ///
-/// A CSV field must be wrapped in double quotes when it contains a comma,
+/// A field must be wrapped in double quotes when it contains a comma,
 /// a double quote, or a line break. A double quote inside a quoted field is
 /// written twice ("").
 ///
@@ -16,7 +17,7 @@ namespace CampusConnect.Utilities;
 public static class CsvText
 {
     /// <summary>
-    /// Escapes one field for CSV output.
+    /// Escapes one field for comma-separated text output.
     /// Plain text is returned unchanged; special text is wrapped in quotes.
     /// </summary>
     public static string Escape(string? value)
@@ -46,7 +47,7 @@ public static class CsvText
         return "\"" + escaped + "\"";
     }
 
-    /// <summary>Joins one row of fields into a single CSV line (without the line break).</summary>
+    /// <summary>Joins one row of fields into a single comma-separated line (without the line break).</summary>
     public static string FormatRow(string[] fields)
     {
         ArgumentNullException.ThrowIfNull(fields);
@@ -67,7 +68,7 @@ public static class CsvText
     }
 
     /// <summary>
-    /// Builds a complete CSV document: a header row followed by data rows.
+    /// Builds a complete comma-separated text document: a header row followed by data rows.
     /// Every line ends with CRLF, which is the RFC 4180 convention.
     /// </summary>
     public static string FormatFile(string[] header, string[][] rows)
@@ -89,7 +90,7 @@ public static class CsvText
     }
 
     /// <summary>
-    /// Parses CSV text into rows of fields.
+    /// Parses comma-separated text into rows of fields.
     ///
     /// This parser reads the text one character at a time, so a comma or line
     /// break inside a quoted field does not split the row.
@@ -184,7 +185,7 @@ public static class CsvText
 
         if (insideQuotes)
         {
-            throw new FormatException("The CSV text ends inside a quoted field.");
+            throw new FormatException("The comma-separated text ends inside a quoted field.");
         }
 
         // The last row may not have a line break after it.

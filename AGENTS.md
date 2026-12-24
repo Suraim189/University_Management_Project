@@ -5,7 +5,7 @@ Instructions for AI coding assistants (and humans acting as one) working on Camp
 ## Repository state
 
 - **Phases 1–3 are implemented:** solution/project skeleton, startup form, all entity models/enums, validation helper, the full custom DSA library and 83 xUnit tests.
-- **Phase 4 is implemented:** CSV storage (`DataAccess/`), RFC 4180-safe reader/writer, atomic writes + `.bak`, startup loading (`Program.cs`), seed `Data/*.csv` and 37 more tests.
+- **Phase 4 is implemented:** text file storage (`DataAccess/`), RFC 4180-safe reader/writer, atomic writes + `.bak`, startup loading (`Program.cs`), seed `Data/*.txt` and 37 more tests.
 - **Phase 5 is implemented:** PBKDF2 `PasswordHasher`, `AuthenticationService`/`LoginSession`/`AuthorizationService`, `LoginForm`, login activity logging and 55 more tests.
 - **Phase 6 is implemented:** `Forms/UI/` custom design system, redesigned `LoginForm`, role-aware `MainDashboard` shell, `DashboardService`/`DashboardSummary`, `DashboardHomeView`, `ModulePlaceholderView` and 11 more tests. Temporary `SessionForm` was removed.
 - **Phase 7 is implemented:** `StudentService`, `FacultyService`, `DepartmentService`, typed duplicate/conflict/not-found exceptions, `ActivityLogger`, expanded people/department indexes in `CampusDataStore`, real `StudentForm`/`FacultyForm`/`DepartmentForm` (including department membership views) wired into `MainDashboard`, and 48 more tests (234 total).
@@ -30,7 +30,7 @@ If a requested change contradicts the blueprint, say so, explain the impact, and
 2. **Layered architecture.** Forms → Services → DataStructures/Algorithms + DataAccess → Models. No layer skipping.
 3. **Hand-write all required DSA.** Never use `List<T>`, `LinkedList<T>`, `Stack<T>`, `Queue<T>`, `Dictionary<TKey,TValue>`, `SortedDictionary<TKey,TValue>`, `PriorityQueue<T>`, `HashSet<T>`, `SortedSet<T>`, LINQ `OrderBy`, `Sort()`, `Array.Sort()` or `Array.BinarySearch` to implement required structures/algorithms.
 4. **One authoritative collection per entity.** Indexes hold IDs/references. Update every index on every mutation or roll back.
-5. **Persist via the DataAccess layer only.** RFC 4180-safe CSV, atomic writes. Forms never touch files.
+5. **Persist via the DataAccess layer only.** RFC 4180-safe comma-separated text, atomic writes. Forms never touch files.
 6. **Services enforce authorization and validation.** Forms may hide controls, but that is not security.
 7. **No `MessageBox` in services, no algorithms in forms.**
 8. **Passwords are PBKDF2 hashes**, never plain text.
@@ -71,7 +71,7 @@ These rules override the urge to write short or clever code. CampusConnect is a 
 4. **Explain the non-obvious.** Every public class and method gets an XML doc comment. Add a short comment above escaping, date parsing, atomic writes, index rebuilds and any bit of syntax a beginner may not know the first time it appears in a file. Comments explain *why*, not "increment i".
 5. **Keep control flow flat.** Use guard clauses at the top of a method, prefer `continue` in row loops, and avoid more than three levels of nesting.
 6. **Do not invent abstractions.** No generic base classes, interfaces, delegates, extension methods or factories unless the blueprint asks for them or they remove real duplication. Two similar simple methods are better than one hard-to-read clever one.
-7. **No magic values.** Repeated values (file names, headers, formats, limits) live in named constants. In a short CSV reader, literal column indexes are acceptable when the header array is right above the code.
+7. **No magic values.** Repeated values (file names, headers, formats, limits) live in named constants. In a short text-file reader, literal column indexes are acceptable when the header array is right above the code.
 8. **Fail loudly and clearly.** Error messages say what failed, which file/field/value was involved, and what the user or developer can do. Catch only expected exception types; clean up in `finally`; never swallow an error silently.
 9. **Readable tests.** Use Arrange–Act–Assert with a blank line between parts. One behaviour per test. Name tests `Thing_Scenario_ExpectedResult`. Test names and failure messages must be understandable without reading the production code.
 10. **Use the project's custom structures.** Even when a built-in collection looks simpler, use `CustomLinkedList<T>`, `CustomHashTable<,>` and friends for project data. Built-ins are only allowed for plumbing as described in [DSA_GUIDE.md](DSA_GUIDE.md).
@@ -109,7 +109,7 @@ Code compiles, tests pass, edge cases handled, no prohibited built-ins, indexes/
 ## Useful context files
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — layers, folders, flows
-- [DATA_MODEL.md](DATA_MODEL.md) — entities, enums, CSV schema
+- [DATA_MODEL.md](DATA_MODEL.md) — entities, enums, text file schema
 - [DSA_GUIDE.md](DSA_GUIDE.md) — APIs, complexities, rules
 - [MODULES.md](MODULES.md) — workflows and business rules
 - [ROADMAP.md](ROADMAP.md) — phase plan and gates

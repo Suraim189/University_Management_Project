@@ -1,7 +1,7 @@
 namespace CampusConnect.DataAccess;
 
 /// <summary>
-/// One parsed CSV file: the header row plus the data rows.
+/// One parsed comma-separated text file: the header row plus the data rows.
 /// Each row is an array of text fields.
 /// </summary>
 public sealed class CsvTable

@@ -114,7 +114,7 @@ public static class FileManager
     }
 
     /// <summary>
-    /// Creates a CSV file with only its header row when the file is missing.
+    /// Creates a comma-separated text file with only its header row when the file is missing.
     /// Existing files are never changed.
     /// </summary>
     public static void EnsureFile(string filePath, string[] header)

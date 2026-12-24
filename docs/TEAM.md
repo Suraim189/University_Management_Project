@@ -19,7 +19,7 @@ Everyone shares architecture, integration, testing, documentation and viva prepa
 | Stack, Queue, Heap | Suraim | Zain Ali |
 | Graph, DFS, Dijkstra, Prim | Zain Ali | M. Umair |
 | Searching & sorting algorithms | Shared | All |
-| CSV repositories, FileManager, startup loading | Zain Ali | M. Umair |
+| text-file repositories, FileManager, startup loading | Zain Ali | M. Umair |
 | Authentication & LoginForm | TBD (Phase 5) | All |
 | Dashboard shell | Zain Ali | Suraim |
 | Students/Faculty/Departments | M. Umair | Suraim |
@@ -62,7 +62,7 @@ The lead for a phase opens the PR; at least one other member reviews it. The des
 
 Each member must be able to explain:
 
-1. The overall architecture and data flow (login → service → index → CSV).
+1. The overall architecture and data flow (login → service → index → .txt files).
 2. Their owned structures/algorithms, complexities and edge cases.
 3. How their module connects to at least two other modules.
 4. One hard bug they fixed and how they diagnosed it.

@@ -3,10 +3,10 @@ using CampusConnect.Models;
 
 namespace CampusConnect.DataAccess;
 
-/// <summary>Reads and writes departments in <c>Data/departments.csv</c>.</summary>
+/// <summary>Reads and writes departments in <c>Data/departments.txt</c>.</summary>
 public sealed class DepartmentRepository
 {
-    public const string FileName = "departments.csv";
+    public const string FileName = "departments.txt";
 
     private static readonly string[] Header =
     {

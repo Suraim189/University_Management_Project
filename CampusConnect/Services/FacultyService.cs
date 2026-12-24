@@ -132,7 +132,7 @@ public sealed class FacultyService
 
     /// <summary>
     /// Creates a login account and faculty profile, updates all indexes,
-    /// persists both CSV files and logs the activity. Rolls back memory,
+    /// persists both text data files and logs the activity. Rolls back memory,
     /// indexes and files if persistence fails.
     /// </summary>
     public FacultyProfile CreateFaculty(
@@ -749,7 +749,7 @@ public sealed class FacultyService
         {
             throw new StorageException(
                 originalException.Message
-                + " The in-memory data was restored, but the previous CSV files "
+                + " The in-memory data was restored, but the previous text data files "
                 + "could not be rewritten: " + restoreException.Message,
                 originalException);
         }

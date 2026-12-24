@@ -10,9 +10,9 @@ namespace CampusConnect.DataAccess;
 /// lookup indexes built from them.
 ///
 /// Phase 4 keeps this class deliberately simple:
-///   - load every CSV file into a custom linked list,
+///   - load every .txt data file into a custom linked list,
 ///   - rebuild the hash table / BST indexes,
-///   - save every list back to CSV.
+///   - save every list back to its .txt file.
 ///
 /// Services in later phases will call these lists and indexes. Forms must not
 /// use this class directly; they go through services.
@@ -148,7 +148,7 @@ public sealed class CampusDataStore
     }
 
     /// <summary>
-    /// Creates the data folder and any missing CSV files (header row only),
+    /// Creates the data folder and any missing .txt data files (header row only),
     /// then loads everything. This is the method Program calls at startup.
     /// </summary>
     public static CampusDataStore Load(string dataFolder)
@@ -207,7 +207,7 @@ public sealed class CampusDataStore
     }
 
     /// <summary>
-    /// Saves every authoritative list to its CSV file.
+    /// Saves every authoritative list to its .txt file.
     /// Each file is written atomically, so a crash cannot truncate the old file.
     /// </summary>
     public void SaveAll()

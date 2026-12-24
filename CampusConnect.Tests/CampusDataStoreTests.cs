@@ -8,7 +8,7 @@ namespace CampusConnect.Tests;
 public sealed class CampusDataStoreTests
 {
     [Fact]
-    public void Load_EmptyFolder_CreatesAllCsvFiles()
+    public void Load_EmptyFolder_CreatesAllTextFiles()
     {
         string folder = CreateTempFolder();
 
@@ -22,18 +22,18 @@ public sealed class CampusDataStoreTests
 
             string[] expectedFiles =
             {
-                "users.csv",
-                "students.csv",
-                "faculty.csv",
-                "departments.csv",
-                "facilities.csv",
-                "reservations.csv",
-                "complaints.csv",
-                "events.csv",
-                "event_registrations.csv",
-                "activities.csv",
-                "campus_locations.csv",
-                "campus_edges.csv"
+                "users.txt",
+                "students.txt",
+                "faculty.txt",
+                "departments.txt",
+                "facilities.txt",
+                "reservations.txt",
+                "complaints.txt",
+                "events.txt",
+                "event_registrations.txt",
+                "activities.txt",
+                "campus_locations.txt",
+                "campus_edges.txt"
             };
 
             for (int i = 0; i < expectedFiles.Length; i++)
@@ -45,7 +45,7 @@ public sealed class CampusDataStoreTests
 
             Assert.Equal(
                 "UserId,Username,PasswordHash,Role,IsActive\r\n",
-                File.ReadAllText(Path.Combine(folder, "users.csv")));
+                File.ReadAllText(Path.Combine(folder, "users.txt")));
         }
         finally
         {
@@ -202,7 +202,7 @@ public sealed class CampusDataStoreTests
                 + "USR-0005,STU-0004,Good Two,DEP-0001,7,good2@example.edu,03001234569\r\n";
 
             Directory.CreateDirectory(folder);
-            File.WriteAllText(Path.Combine(folder, "students.csv"), content);
+            File.WriteAllText(Path.Combine(folder, "students.txt"), content);
 
             CampusDataStore store = CampusDataStore.Load(folder);
 
@@ -231,7 +231,7 @@ public sealed class CampusDataStoreTests
                 + "USR-0003,other,100000.e.f,Student,true\r\n";
 
             Directory.CreateDirectory(folder);
-            File.WriteAllText(Path.Combine(folder, "users.csv"), content);
+            File.WriteAllText(Path.Combine(folder, "users.txt"), content);
 
             CampusDataStore store = CampusDataStore.Load(folder);
 
@@ -258,7 +258,7 @@ public sealed class CampusDataStoreTests
             FillWithSampleData(store);
             store.SaveAll();
 
-            string complaintsPath = Path.Combine(folder, "complaints.csv");
+            string complaintsPath = Path.Combine(folder, "complaints.txt");
             File.Delete(complaintsPath);
 
             CampusDataStore reloaded = CampusDataStore.Load(folder);
@@ -275,7 +275,7 @@ public sealed class CampusDataStoreTests
     }
 
     [Fact]
-    public void InvalidCsv_ReportsWarning_AndOtherFilesStillLoad()
+    public void InvalidTextFile_ReportsWarning_AndOtherFilesStillLoad()
     {
         string folder = CreateTempFolder();
 
@@ -284,12 +284,12 @@ public sealed class CampusDataStoreTests
             Directory.CreateDirectory(folder);
 
             File.WriteAllText(
-                Path.Combine(folder, "users.csv"),
+                Path.Combine(folder, "users.txt"),
                 "UserId,Username,PasswordHash,Role,IsActive\r\n"
                 + "USR-0001,admin,100000.a.b,Admin,true\r\n");
 
             File.WriteAllText(
-                Path.Combine(folder, "complaints.csv"),
+                Path.Combine(folder, "complaints.txt"),
                 "ComplaintId,SubmittedByUserId,Category,Description,Priority,Status,AssignedTo,CreatedAt\r\n"
                 + "CMP-0001,USR-0002,Electrical,\"never closed\r\n");
 
@@ -298,7 +298,7 @@ public sealed class CampusDataStoreTests
             Assert.Equal(1, store.Users.Count);
             Assert.Equal(0, store.Complaints.Count);
             Assert.Single(store.Warnings);
-            Assert.Contains("complaints.csv", store.Warnings[0]);
+            Assert.Contains("complaints.txt", store.Warnings[0]);
         }
         finally
         {

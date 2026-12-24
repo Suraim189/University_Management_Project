@@ -4,12 +4,12 @@ using CampusConnect.Models;
 namespace CampusConnect.DataAccess;
 
 /// <summary>
-/// Reads and writes faculty details in <c>Data/faculty.csv</c>.
-/// Login fields are stored in users.csv and joined by UserId.
+/// Reads and writes faculty details in <c>Data/faculty.txt</c>.
+/// Login fields are stored in users.txt and joined by UserId.
 /// </summary>
 public sealed class FacultyRepository
 {
-    public const string FileName = "faculty.csv";
+    public const string FileName = "faculty.txt";
 
     private static readonly string[] Header =
     {

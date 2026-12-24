@@ -4,12 +4,12 @@ using CampusConnect.Models;
 namespace CampusConnect.DataAccess;
 
 /// <summary>
-/// Reads and writes login accounts in <c>Data/users.csv</c>.
+/// Reads and writes login accounts in <c>Data/users.txt</c>.
 /// Student and faculty details live in their own files and are joined by UserId.
 /// </summary>
 public sealed class UserRepository
 {
-    public const string FileName = "users.csv";
+    public const string FileName = "users.txt";
 
     private static readonly string[] Header =
     {

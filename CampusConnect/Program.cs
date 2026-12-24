@@ -12,7 +12,7 @@ internal static class Program
     /// <summary>
     /// Application entry point.
     ///
-    /// Startup loads every CSV file, creates the authentication service and
+    /// Startup loads every .txt data file, creates the authentication service and
     /// opens the login form. A missing file is created automatically; a broken
     /// file is reported in the status area and the remaining files still load.
     /// </summary>

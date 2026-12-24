@@ -4,7 +4,7 @@
 
 CampusConnect is a desktop application that brings university services into one interconnected system: people and departments, facilities and reservations, complaints, events, campus navigation, reports, and a DSA demonstration lab. The point is not to build isolated algorithm demos — every required data structure is used in a real workflow.
 
-> **Current state:** Phases 1–8 complete. The solution skeleton, all entity models/enums, validation helper, full custom DSA library, CSV file storage, login/authentication with service-level role checks, the role-aware dashboard/navigation shell, the students/faculty/departments modules and the facilities/reservations modules are implemented and build cleanly with 272 passing tests. Phase 9 (complaints & maintenance) is next. See [ROADMAP.md](ROADMAP.md).
+> **Current state:** Phases 1–8 complete. The solution skeleton, all entity models/enums, validation helper, full custom DSA library, text file storage, login/authentication with service-level role checks, the role-aware dashboard/navigation shell, the students/faculty/departments modules and the facilities/reservations modules are implemented and build cleanly with 272 passing tests. Phase 9 (complaints & maintenance) is next. See [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -13,7 +13,7 @@ CampusConnect is a desktop application that brings university services into one 
 | Item | Value |
 |---|---|
 | Language / UI | C# with Windows Forms (.NET) |
-| Storage | CSV / text files (no database) |
+| Storage | `.txt` text files (no database) |
 | Methodology | Waterfall — sequential phases with sign-off gates |
 | Team | M. Umair (1187), Suraim (1201), Zain Ali (1214) |
 | Scope | Single-computer desktop application; no network or multi-user editing |
@@ -47,14 +47,14 @@ Facilities and reservations open real modules with waiting-list and override fee
 
 - **Role-aware dashboard & shell** — sidebar, header, footer, live campus counts, recent activity, refresh and service-level authorization.
 - **Authentication & roles** — Admin, Faculty and Student sign-in; logout returns to login and clears the session.
-- **People management (Phase 7)** — students, faculty and departments with add, edit, delete/deactivate, search, sort and department membership views; indexes stay synchronized and every change persists to CSV.
+- **People management (Phase 7)** — students, faculty and departments with add, edit, delete/deactivate, search, sort and department membership views; indexes stay synchronized and every change persists to the `.txt` data files.
 - **Facilities & reservations (Phase 8)** — Admin facility CRUD with unique names, capacity/location validation and activate/deactivate; booking requests with overlap rejection, FCFS waiting queue, promotion on cancellation, Admin override with a logged reason and safe undo.
 - **Complaints & maintenance** — priority processing with a max heap, assignment and lifecycle tracking.
 - **Events & registrations** — capacity limits, waiting lists, score rankings.
 - **Campus navigation** — weighted graph, DFS reachability, Dijkstra shortest path, Prim minimum spanning tree.
 - **Undo / redo & activity history** — custom stacks and a persisted activity log.
 - **Reports & DSA Lab** — custom sorting/searching, plus a safe visualizer for every required structure.
-- **Persistence** — CSV files reloaded and indexes rebuilt at startup.
+- **Persistence** — `.txt` data files reloaded and indexes rebuilt at startup; each file stores UTF-8 comma-separated rows with safe escaping.
 
 ## Required DSA coverage
 
@@ -85,10 +85,10 @@ CampusConnect.sln
 │   ├── DataStructures/     Linked list, stack, queue, BST, heap, hash table, graph
 │   ├── Algorithms/         Searching, sorting, DFS, Dijkstra, Prim
 │   ├── Services/           Application rules, workflows, indexes
-│   ├── DataAccess/         CSV repositories and FileManager
+│   ├── DataAccess/         .txt repositories and FileManager
 │   ├── Utilities/          Validation, ID generation, password hashing
 │   ├── Resources/          Logo, icons, campus map
-│   ├── Data/               Seed and runtime CSV files
+│   ├── Data/               Seed and runtime .txt data files
 │   └── Program.cs          Entry point
 └── CampusConnect.Tests/    Unit and integration tests
 ```
@@ -98,7 +98,7 @@ CampusConnect.sln
 | Document | What it covers |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, dependency rules, startup and request flows |
-| [DATA_MODEL.md](DATA_MODEL.md) | Entities, enums, relationships, CSV formats, validation |
+| [DATA_MODEL.md](DATA_MODEL.md) | Entities, enums, relationships, comma-separated text formats, validation |
 | [DSA_GUIDE.md](DSA_GUIDE.md) | Class contracts, complexities, algorithm rules, edge cases |
 | [MODULES.md](MODULES.md) | Per-module features, workflows, screens and business rules |
 | [ROADMAP.md](ROADMAP.md) | 16 phases, gates, 10-week schedule, progress |
@@ -147,7 +147,7 @@ Passwords are stored as salted PBKDF2 hashes, never as plain text.
 
 1. **Follow the phase order.** Do not start a phase until the previous one builds, passes tests and is reviewed.
 2. **One source of truth per entity.** Indexes store IDs/references, never conflicting copies.
-3. **Layers stay separate.** Forms never parse CSV or run algorithms; services never touch controls.
+3. **Layers stay separate.** Forms never parse data files or run algorithms; services never touch controls.
 4. **Validate before saving.** Every mutation updates all affected indexes or rolls back.
 5. **Commit working code.** Never merge a branch that does not compile.
 6. **Document as you go.** Update the relevant `.md` file with any design or scope change.

@@ -3,10 +3,10 @@ using CampusConnect.Models;
 
 namespace CampusConnect.DataAccess;
 
-/// <summary>Reads and writes audit trail entries in <c>Data/activities.csv</c>.</summary>
+/// <summary>Reads and writes audit trail entries in <c>Data/activities.txt</c>.</summary>
 public sealed class ActivityRepository
 {
-    public const string FileName = "activities.csv";
+    public const string FileName = "activities.txt";
 
     private static readonly string[] Header =
     {

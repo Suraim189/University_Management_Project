@@ -46,13 +46,14 @@ Expected result (Phase 8): `LoginForm` appears. Sign in with a demo account belo
 dotnet test
 ```
 
-The test project (`CampusConnect.Tests`) contains model/validation tests (Phase 2), DSA tests (Phase 3), CSV/storage tests (Phase 4), authentication/authorization tests (Phase 5), dashboard service tests (Phase 6), people/department service tests (Phase 7) and facility/reservation service tests (Phase 8) — **272 tests** in total. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
+The test project (`CampusConnect.Tests`) contains model/validation tests (Phase 2), DSA tests (Phase 3), text-storage tests (Phase 4), authentication/authorization tests (Phase 5), dashboard service tests (Phase 6), people/department service tests (Phase 7) and facility/reservation service tests (Phase 8) — **272 tests** in total. Run it on Windows; it targets `net8.0-windows` because it references the WinForms project.
 
 ## Data files
 
-- Source files live in `CampusConnect/Data/*.csv`; the project copies them next to the executable (`bin/.../Data/`).
+- Source files live in `CampusConnect/Data/*.txt`; the project copies them next to the executable (`bin/.../Data/`).
 - The app uses `Path.Combine(AppContext.BaseDirectory, "Data")` at startup.
 - Seed data is committed (see [SEED_DATA.md](SEED_DATA.md) for the contents and demo accounts).
+- Every data file uses the `.txt` extension and stores UTF-8 comma-separated rows with RFC 4180-style quoting and escaping.
 - The app creates missing folders/files with header rows on first run.
 - Saves are atomic: `file.tmp` → flush → replace, keeping the previous file as `file.bak`.
 - To reset local test data to the committed seed:
@@ -100,7 +101,7 @@ Change these for any non-demo use. They are stored as PBKDF2 hashes.
 | `dotnet` not recognized | SDK not on PATH | Reinstall SDK, reopen terminal |
 | Designer fails to load a form | Build errors or partial classes mismatch | Build first; check `.Designer.cs` and constructor |
 | Data not persisting | Wrong working directory / file path | Resolve `Data/` relative to the executable in Phase 4; verify write permissions |
-| CSV parse exception | Unescaped comma/quote/newline | Use the escaping-aware writer; validate with a round-trip test |
+| .txt parse exception | Unescaped comma/quote/newline | Use the escaping-aware writer; validate with a round-trip test |
 | Login fails for seed account | Hash/salt mismatch or user not seeded | Regenerate seed hashes with the same PBKDF2 settings |
 | Tests can't reference WinForms project | Target framework mismatch | Reference a `net8.0-windows` test project or extract `CampusConnect.Core` (record decision) |
 

@@ -5,7 +5,7 @@ namespace CampusConnect.Forms;
 
 /// <summary>
 /// Temporary startup window for the early phases. It proves the solution
-/// builds, launches and (from Phase 4) loads the CSV data files.
+/// builds, launches and (from Phase 4) loads the .txt data files.
 /// </summary>
 public partial class StartupForm : Form
 {
@@ -20,7 +20,7 @@ public partial class StartupForm : Form
     /// </summary>
     public void ShowDataSummary(CampusDataStore store, string? loadError)
     {
-        _phaseLabel!.Text = "Phase 4 — CSV storage and startup loading are ready";
+        _phaseLabel!.Text = "Phase 4 — Text file storage and startup loading are ready";
 
         if (loadError is not null)
         {

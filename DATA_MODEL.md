@@ -1,6 +1,6 @@
 # Data Model & Storage
 
-All entities are plain C# classes in `CampusConnect.Models`. They have no UI or persistence logic. Persistence is one CSV file per entity under `Data/`.
+All entities are plain C# classes in `CampusConnect.Models`. They have no UI or persistence logic. Persistence is one `.txt` text data file per entity under `Data/`. Each `.txt` file stores UTF-8 comma-separated rows with RFC 4180-style quoting; the helper class names `CsvText`, `CsvFile`, `CsvTable` and `CsvRow` refer to that format.
 
 > Enum value names below are the baseline. Final values are frozen in Phase 2 and re-exported in seed data. If a value changes, update this document in the same commit.
 
@@ -209,8 +209,9 @@ IDs are never reused after deletion. Keep them stable across edits.
 
 Validation lives in `ValidationHelper` and in services. UI validation is for fast feedback only, never the sole check.
 
-## CSV format
+## Text file format (`.txt`)
 
+- File extension: `.txt` for every entity data file.
 - Encoding: UTF-8 (no BOM preferred; be tolerant when reading).
 - Header row required, exact column order defined below.
 - Delimiter: comma.
@@ -225,23 +226,23 @@ Validation lives in `ValidationHelper` and in services. UI validation is for fas
 
 | File | Entity |
 |---|---|
-| `Data/users.csv` | User |
-| `Data/students.csv` | Student |
-| `Data/faculty.csv` | Faculty |
-| `Data/departments.csv` | Department |
-| `Data/facilities.csv` | Facility |
-| `Data/reservations.csv` | Reservation |
-| `Data/complaints.csv` | Complaint |
-| `Data/events.csv` | Event |
-| `Data/event_registrations.csv` | EventRegistration |
-| `Data/activities.csv` | Activity |
-| `Data/campus_locations.csv` | CampusLocation |
-| `Data/campus_edges.csv` | CampusEdge |
+| `Data/users.txt` | User |
+| `Data/students.txt` | Student |
+| `Data/faculty.txt` | Faculty |
+| `Data/departments.txt` | Department |
+| `Data/facilities.txt` | Facility |
+| `Data/reservations.txt` | Reservation |
+| `Data/complaints.txt` | Complaint |
+| `Data/events.txt` | Event |
+| `Data/event_registrations.txt` | EventRegistration |
+| `Data/activities.txt` | Activity |
+| `Data/campus_locations.txt` | CampusLocation |
+| `Data/campus_edges.txt` | CampusEdge |
 
 ### Sample rows
 
-```csv
-# users.csv
+```text
+# users.txt
 UserId,Username,PasswordHash,Role,IsActive
 USR-0001,admin,100000.c2FsdA==.aGFzaA==,Admin,true
 USR-0002,student1,100000.c2FsdA==.aGFzaA==,Student,true
@@ -249,33 +250,33 @@ USR-0002,student1,100000.c2FsdA==.aGFzaA==,Student,true
 
 Note: the password hashes above are illustrative placeholders, not valid PBKDF2 output.
 
-```csv
-# students.csv
+```text
+# students.txt
 UserId,RegistrationNo,FullName,DepartmentId,Semester,Email,Phone
 USR-0002,STU-0001,Suraim,DEM-0001,5,suraim@example.edu,03001234567
 ```
 
-`students.csv` and `faculty.csv` contain role-specific fields only; login fields live in `users.csv` and are joined by `UserId`.
+`students.txt` and `faculty.txt` contain role-specific fields only; login fields live in `users.txt` and are joined by `UserId`.
 
-```csv
-# reservations.csv
+```text
+# reservations.txt
 ReservationId,UserId,FacilityId,StartTime,EndTime,Status,CreatedAt
 RSV-0001,USR-0002,FCL-0001,2026-04-10T09:00:00,2026-04-10T11:00:00,Confirmed,2026-04-01T08:30:00
 ```
 
-```csv
-# complaints.csv
+```text
+# complaints.txt
 ComplaintId,SubmittedByUserId,Category,Description,Priority,Status,AssignedTo,CreatedAt
 CMP-0001,USR-0002,Electrical,"Fan not working, room 204",High,Open,,2026-04-01T10:00:00
 ```
 
-```csv
-# campus_edges.csv
+```text
+# campus_edges.txt
 FromLocationId,ToLocationId,Distance
 LOC-0001,LOC-0002,120.5
 ```
 
-Note: the `#` lines above are explanatory comments for this document only — **CSV files contain no comment lines**.
+Note: the `#` lines above are explanatory comments for this document only — **text data files contain no comment lines**.
 
 ## Index and loading strategy
 
@@ -300,7 +301,7 @@ After every mutation, update the linked list plus all affected indexes. See [ARC
 
 > **Phase 4 status (2026-12-18):** `DataAccess/CampusDataStore` implements all entity files, the five hash-table indexes and the two BST indexes listed above. Sorted reservation trees, the complaint max heap and reservation/event waitlist queues are derived views with business rules, so they are built by their services in Phases 8–10 instead of at startup.
 >
-> **Phase 7 status (2026-12-23):** people/department services use additional synchronized indexes: `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` (case-insensitive name lookup) and `DepartmentNames` (case-insensitive `CustomBST<string>` for ordered department names), all rebuilt in `RebuildIndexes()`. Student/faculty `IsActive` is persisted in `users.csv`; `students.csv` and `faculty.csv` store role-specific fields only, so status changes always save both `users.csv` and the profile file.
+> **Phase 7 status (2026-12-23):** people/department services use additional synchronized indexes: `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` (case-insensitive name lookup) and `DepartmentNames` (case-insensitive `CustomBST<string>` for ordered department names), all rebuilt in `RebuildIndexes()`. Student/faculty `IsActive` is persisted in `users.txt`; `students.txt` and `faculty.txt` store role-specific fields only, so status changes always save both `users.txt` and the profile file.
 >
 > **Phase 8 status (2026-12-23):** `CampusDataStore` now also maintains `FacilitiesById`, `FacilitiesByName` (case-insensitive), `FacilityNames` (`CustomBST<string>`, case-insensitive), and `ReservationsByStartTime` (`CustomBST<Reservation>` ordered by `StartTime` then `ReservationId`) in `RebuildIndexes()`. The reservation waiting queue is a derived view, not stored in the data store: `ReservationService` collects `Waitlisted` requests for one facility, sorts them by `(CreatedAt, ReservationId)` and builds a `CustomQueue<Reservation>` for display and promotion. Facility names are unique case-insensitively; facilities with any referencing reservation (any status) cannot be deleted and should be deactivated instead.
 

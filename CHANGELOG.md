@@ -4,6 +4,9 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+- Switched all 12 persistent data files under `CampusConnect/Data/` to the `.txt` extension; files still contain UTF-8 comma-separated rows with RFC 4180-style quoting/escaping. Updated all repositories, startup loading, UI status labels, test fixtures, seed data and documentation to use `.txt`.
+
 ### Planned
 - Phase 9: complaints and maintenance modules.
 - Phases 10–16: events, navigation, undo/redo, reports/DSA Lab, integration, testing and demo.
@@ -15,7 +18,7 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 - `ReservationService` — request/cancel reservations, future time validation, overlap rejection against `Confirmed` bookings, waitlist requests, FCFS waiting-list queue and revalidated promotion on cancellation, Admin conflict override with required/logged reason, safe stack-based undo, role/ownership visibility and storage rollback.
 - Facility profiles/requests (`FacilityProfile`, `FacilityLocationOption`, `FacilityRequests.cs`) and reservation profiles/requests/results (`ReservationProfile`, `ReservationRequests.cs`, `ReservationResults.cs`).
 - `CampusDataStore` indexes `FacilitiesById`, `FacilitiesByName`, `FacilityNames` BST and `ReservationsByStartTime` BST (`StartTime`, then `ReservationId`).
-- `ActivityLogger.AppendBatch` to append linked audit rows with one CSV save.
+- `ActivityLogger.AppendBatch` to append linked audit rows with one text-file save.
 - Real `FacilityForm` and `ReservationForm` modules with role-aware controls, validation/result banners, confirmation dialogs and FCFS waiting-list grid, wired into `MainDashboard`.
 - 38 tests: `FacilityServiceTests` (14) and `ReservationServiceTests` (24).
 - ADR-017 and Phase 8 screenshots under `docs/screenshots/phase8-*.png`.
@@ -91,17 +94,17 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 
 ### Added
 - `CsvText` — RFC 4180 escaping and parser supporting quoted commas, quotes and line breaks.
-- `FileManager` — atomic CSV writes through `.tmp` and `File.Replace` with `.bak` backup.
+- `FileManager` — atomic text-file writes through `.tmp` and `File.Replace` with `.bak` backup.
 - `CsvTable`, `CsvFile`, `CsvRow` — table reading/writing and invariant parsing for ints, doubles, booleans, enums and ISO 8601 dates.
 - 12 entity repositories under `CampusConnect/DataAccess/`.
 - `CampusDataStore` — authoritative linked lists, hash-table indexes, BST indexes, startup loading, save-all and index rebuild.
 - `StorageException` for readable persistence errors.
-- Seed `CampusConnect/Data/*.csv` files for all 12 entities with PBKDF2 password hashes.
-- 37 tests covering CSV escaping/parsing, atomic writes, `.bak`, missing/malformed/invalid files, duplicate keys and full round-trip persistence.
+- Seed `CampusConnect/Data/*.txt` files for all 12 entities with PBKDF2 password hashes.
+- 37 tests covering escaping/parsing, atomic writes, `.bak`, missing/malformed/invalid files, duplicate keys and full round-trip persistence.
 - Beginner-friendly coding rules for AI assistants in `AGENTS.md` and `docs/AI_WORKFLOW.md`.
 
 ### Changed
-- `Program.cs` loads CSV data on startup and `StartupForm` shows a storage summary.
+- `Program.cs` loads text data on startup and `StartupForm` shows a storage summary.
 - `ROADMAP.md`, `docs/PHASE_LOG.md`, `DATA_MODEL.md`, `docs/SETUP.md` and `README.md` updated for Phase 4.
 
 ## [0.3.0] — 2026-12-11
@@ -134,7 +137,7 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 ### Added
 - `README.md` — project overview, features, DSA coverage, documentation index.
 - `ARCHITECTURE.md` — layers, dependency rules, startup/request flows, index synchronization, persistence and security.
-- `DATA_MODEL.md` — entities, enums, relationships, validation, CSV schema and sample rows.
+- `DATA_MODEL.md` — entities, enums, relationships, validation, text file schema and sample rows.
 - `DSA_GUIDE.md` — class/API contracts, complexities, algorithm rules, edge cases, viva checklist.
 - `MODULES.md` — per-module features, workflows, screens and business rules.
 - `ROADMAP.md` — 16-phase waterfall plan, gates, 10-week schedule, definition of done.

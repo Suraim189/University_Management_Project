@@ -10,7 +10,7 @@ No, not for the required data structures or algorithms. They must be hand-writte
 No. Reports must use the custom sorting/searching algorithms (or BST traversal) so the required topics are genuinely used. LINQ is fine for unrelated UI conveniences, never for required operations.
 
 ### Where is data stored? Can we switch to a database?
-One CSV file per entity in `Data/`. A database is out of scope (`ADR-002`). CSV keeps the project inspectable and matches the blueprint.
+One `.txt` text file per entity in `Data/`. A database is out of scope (`ADR-002`). Plain text keeps the project inspectable and matches the blueprint.
 
 ### How do I reset the demo data?
 ```bash
@@ -50,7 +50,7 @@ Not natively — WinForms is Windows-only. Development and demos require Windows
 ### Do we need a real campus map?
 No. Use sample locations with `X`/`Y` coordinates. The graph is the source of truth; drawing is optional.
 
-### What happens if a CSV file is missing or corrupt?
+### What happens if a text data file is missing or corrupt?
 Missing files are created or treated as empty; malformed rows are skipped, counted and reported. The app must not crash. See [DATA_MODEL.md](../DATA_MODEL.md) and [TESTING.md](../TESTING.md#persistence-and-failure-cases).
 
 ### Why are there both a linked list and a hash table for the same records?

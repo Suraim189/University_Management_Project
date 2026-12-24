@@ -3,10 +3,10 @@ using CampusConnect.Models;
 
 namespace CampusConnect.DataAccess;
 
-/// <summary>Reads and writes campus map locations in <c>Data/campus_locations.csv</c>.</summary>
+/// <summary>Reads and writes campus map locations in <c>Data/campus_locations.txt</c>.</summary>
 public sealed class CampusLocationRepository
 {
-    public const string FileName = "campus_locations.csv";
+    public const string FileName = "campus_locations.txt";
 
     private static readonly string[] Header =
     {

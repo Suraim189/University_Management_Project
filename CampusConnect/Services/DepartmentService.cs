@@ -575,7 +575,7 @@ public sealed class DepartmentService
         {
             throw new StorageException(
                 originalException.Message
-                + " The in-memory data was restored, but the previous CSV file "
+                + " The in-memory data was restored, but the previous text data file "
                 + "could not be rewritten: " + restoreException.Message,
                 originalException);
         }

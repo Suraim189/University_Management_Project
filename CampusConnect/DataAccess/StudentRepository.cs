@@ -4,12 +4,12 @@ using CampusConnect.Models;
 namespace CampusConnect.DataAccess;
 
 /// <summary>
-/// Reads and writes student details in <c>Data/students.csv</c>.
-/// Login fields (username, password hash, role) are stored in users.csv.
+/// Reads and writes student details in <c>Data/students.txt</c>.
+/// Login fields (username, password hash, role) are stored in users.txt.
 /// </summary>
 public sealed class StudentRepository
 {
-    public const string FileName = "students.csv";
+    public const string FileName = "students.txt";
 
     private static readonly string[] Header =
     {

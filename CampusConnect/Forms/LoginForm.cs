@@ -12,7 +12,7 @@ namespace CampusConnect.Forms;
 /// Sign-in window. It asks <see cref="AuthenticationService"/> to verify
 /// credentials, shows inline errors with a <see cref="MessageBanner"/> and
 /// opens the role-aware <see cref="MainDashboard"/> on success. The form
-/// never reads or writes CSV files and never checks password hashes itself.
+/// never reads or writes data files and never checks password hashes itself.
 /// </summary>
 public partial class LoginForm : Form
 {

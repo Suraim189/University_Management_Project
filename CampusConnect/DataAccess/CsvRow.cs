@@ -3,7 +3,7 @@ using System.Globalization;
 namespace CampusConnect.DataAccess;
 
 /// <summary>
-/// Small helpers for reading and writing one CSV field.
+/// Small helpers for reading and writing one comma-separated text field.
 ///
 /// The methods use TryParse and return true/false instead of throwing, so a
 /// repository can skip one bad row and keep loading the rest of the file.

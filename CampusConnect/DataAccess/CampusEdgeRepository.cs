@@ -4,12 +4,12 @@ using CampusConnect.Models;
 namespace CampusConnect.DataAccess;
 
 /// <summary>
-/// Reads and writes campus walkway edges in <c>Data/campus_edges.csv</c>.
+/// Reads and writes campus walkway edges in <c>Data/campus_edges.txt</c>.
 /// Edges have no ID of their own; FromLocationId + ToLocationId identify them.
 /// </summary>
 public sealed class CampusEdgeRepository
 {
-    public const string FileName = "campus_edges.csv";
+    public const string FileName = "campus_edges.txt";
 
     private static readonly string[] Header =
     {

@@ -3,10 +3,10 @@ using CampusConnect.Models;
 
 namespace CampusConnect.DataAccess;
 
-/// <summary>Reads and writes bookable facilities in <c>Data/facilities.csv</c>.</summary>
+/// <summary>Reads and writes bookable facilities in <c>Data/facilities.txt</c>.</summary>
 public sealed class FacilityRepository
 {
-    public const string FileName = "facilities.csv";
+    public const string FileName = "facilities.txt";
 
     private static readonly string[] Header =
     {

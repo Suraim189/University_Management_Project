@@ -74,7 +74,7 @@ public sealed class FileManagerTests
 
         try
         {
-            string filePath = Path.Combine(folder, "missing.csv");
+            string filePath = Path.Combine(folder, "missing.txt");
 
             Assert.Equal(string.Empty, FileManager.ReadAllText(filePath));
         }
@@ -91,7 +91,7 @@ public sealed class FileManagerTests
 
         try
         {
-            string filePath = Path.Combine(folder, "sample.csv");
+            string filePath = Path.Combine(folder, "sample.txt");
 
             FileManager.WriteAllTextAtomic(filePath, "A,B");
 
@@ -113,7 +113,7 @@ public sealed class FileManagerTests
 
         try
         {
-            string filePath = Path.Combine(folder, "items.csv");
+            string filePath = Path.Combine(folder, "items.txt");
 
             FileManager.EnsureFile(filePath, new[] { "Id", "Name" });
 
@@ -132,7 +132,7 @@ public sealed class FileManagerTests
 
         try
         {
-            string filePath = Path.Combine(folder, "items.csv");
+            string filePath = Path.Combine(folder, "items.txt");
 
             FileManager.WriteAllTextAtomic(filePath, "old content");
             FileManager.EnsureFile(filePath, new[] { "Id", "Name" });

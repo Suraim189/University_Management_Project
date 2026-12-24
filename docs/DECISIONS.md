@@ -52,7 +52,7 @@ Build CampusConnect in **C# with Windows Forms (.NET)**. The blueprint is author
 
 ---
 
-## ADR-002 — CSV/text files instead of a database
+## ADR-002 — Text files (.txt) instead of a database
 
 - **Date:** 2026-12-11
 - **Status:** Accepted
@@ -62,7 +62,7 @@ Build CampusConnect in **C# with Windows Forms (.NET)**. The blueprint is author
 The project must persist records but does not require a database server.
 
 ### Decision
-Use one CSV file per entity under `Data/`, with RFC 4180 escaping and atomic writes. No database, no ORM.
+Use one `.txt` text data file per entity under `Data/`, storing UTF-8 comma-separated rows with RFC 4180-style quoting/escaping and atomic writes. No database, no ORM. The parser helpers keep their `Csv*` class names because they implement this comma-separated format.
 
 ### Consequences
 - Simple to inspect, diff and demo.
@@ -132,7 +132,7 @@ Implement linked list, stack, queue, BST, heap, hash table and graph ourselves. 
 Seed accounts need authentication without storing plain-text passwords.
 
 ### Decision
-Hash passwords with `Rfc2898DeriveBytes` (PBKDF2, SHA-256, per-user random salt, ≥ 100,000 iterations). Store as `iterations.salt.hash` (Base64) in `users.csv`.
+Hash passwords with `Rfc2898DeriveBytes` (PBKDF2, SHA-256, per-user random salt, ≥ 100,000 iterations). Store as `iterations.salt.hash` (Base64) in `users.txt`.
 
 ### Consequences
 - No plain-text passwords on disk.
@@ -168,7 +168,7 @@ Each entity has one authoritative in-memory collection (a custom linked list). O
 
 ---
 
-## ADR-007 — Atomic CSV writes with backup
+## ADR-007 — Atomic text-file writes with backup
 
 - **Date:** 2026-12-11
 - **Status:** Accepted
@@ -264,7 +264,7 @@ Use **xUnit** in `CampusConnect.Tests` targeting `net8.0-windows`, referencing t
 - **Deciders:** Team
 
 ### Context
-Stable, readable IDs are needed for CSV, lookups and cross-references.
+Stable, readable IDs are needed for data files, lookups and cross-references.
 
 ### Decision
 Use a three-letter prefix plus a zero-padded sequence: `STU-0001`, `FAC-0001`, `DEP-0001`, `FCL-0001`, `RSV-0001`, `CMP-0001`, `EVT-0001`, `REG-0001`, `ACT-0001`, `LOC-0001`, `USR-0001`. IDs are never reused.
@@ -368,8 +368,8 @@ Phase 6 needed a professional, consistent look across the sign-in screen and das
 ### Decision
 - Add a presentation-only design system under `Forms/UI/` (`namespace CampusConnect.Forms.UI`): `Theme` for colours/fonts/spacing, `Icons` with `IconKind` for GDI+ vector icons, and custom-painted controls (`RoundedButton`, `IconButton`, `RoundedTextBox`, `CardPanel`, `GradientPanel`, `NavButton`, `StatCard`, `PillLabel`, `AvatarBadge`, `ToggleSwitch`, `MessageBanner`).
 - Redesign `LoginForm` as a borderless split-screen window (brand panel + form panel) with custom window controls, password reveal, show-password toggle, inline error banner, demo-account fill buttons and **Sign in / Exit**; it opens `MainDashboard` and returns to itself on logout.
-- Replace `SessionForm` with `MainDashboard`: navy sidebar with role-filtered navigation, white header with module title/date/Refresh, content host for child views, footer with CSV/session status, and a user card with logout.
-- Read dashboard data through `DashboardService` (`GetSummary`, `GetRecentActivity` using `SortAlgorithms.MergeSort`); require an authenticated session through `AuthorizationService`. Forms never read CSV or run algorithms.
+- Replace `SessionForm` with `MainDashboard`: navy sidebar with role-filtered navigation, white header with module title/date/Refresh, content host for child views, footer with text/session status, and a user card with logout.
+- Read dashboard data through `DashboardService` (`GetSummary`, `GetRecentActivity` using `SortAlgorithms.MergeSort`); require an authenticated session through `AuthorizationService`. Forms never read data files or run algorithms.
 - Show `ModulePlaceholderView` pages for modules scheduled for Phases 7–13, naming the phase and planned capabilities.
 - Role visibility: all roles see Dashboard, Reservations, Complaints, Events, Campus Navigation and DSA Lab; Admin/Faculty also see Students, Faculty, Departments and Reports; Admin also sees Facilities. Services remain the real authorization guard.
 
@@ -402,14 +402,14 @@ Phase 7 adds student, faculty and department CRUD modules. The team needed consi
 - Usernames remain unique case-insensitively across all users; emails are unique across both students and faculty; registration numbers and faculty IDs are unique through their hash tables; department names are unique case-insensitively through a new `DepartmentsByName` index and `DepartmentNames` BST.
 - Deactivation is the preferred way to retire a person and blocks future logins; hard delete is allowed only when no reservation, complaint or event registration references the account. Department deletion is blocked while any student or faculty member references it. Blocked operations throw `ConflictException` with counts/reasons.
 - Add typed `DuplicateException` (with `FieldName`), `ConflictException` and `NotFoundException` utilities so forms can show specific messages and focus fields without parsing text.
-- Persist people mutations to `users.csv` plus `students.csv`/`faculty.csv`, departments to `departments.csv`, and append/save audit rows through `ActivityLogger`. Remove the appended activity row if saving fails; services restore in-memory records/indexes/files on `StorageException`.
+- Persist people mutations to `users.txt` plus `students.txt`/`faculty.txt`, departments to `departments.txt`, and append/save audit rows through `ActivityLogger`. Remove the appended activity row if saving fails; services restore in-memory records/indexes/files on `StorageException`.
 - `CampusDataStore` maintains `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` and `DepartmentNames`, rebuilt on every `RebuildIndexes()` call.
 - Department membership views return separate student/faculty arrays sorted by full name then member ID using `SortAlgorithms.MergeSort`.
 - `StudentForm`, `FacultyForm` and `DepartmentForm` render inside the existing `MainDashboard` content host; Faculty see read-only controls, but services remain the security boundary.
 
 ### Consequences
-- All people/department changes stay consistent across primary lists, indexes, CSVs and activity history, including rollback on write failure.
-- Student/faculty active status lives in `users.csv`; profile files store role fields only, so status changes always persist both files.
+- All people/department changes stay consistent across primary lists, indexes, text data files and activity history, including rollback on write failure.
+- Student/faculty active status lives in `users.txt`; profile files store role fields only, so status changes always persist both files.
 - Students/Faculty own-profile reads exist in services for later profile screens without adding a new screen in Phase 7.
 - Forms remain presentation-only, and every rule is unit-testable through services.
 
@@ -437,7 +437,7 @@ Phase 8 adds facility management and conflict-free reservations with a first-com
 - Cancelling a `Confirmed` booking promotes the earliest eligible `Waitlisted` request after revalidation (future valid slot, active existing facility, no conflict with other confirmed reservations), skipping ineligible rows. Cancellation + promotion save/rollback both records and log both activities together via `ActivityLogger.AppendBatch`.
 - Admin override requires the Admin role, `AllowAdminOverride` and a non-blank reason, logs `ReservationOverride`, and only bypasses a confirmed-booking conflict — not missing/inactive facility or invalid/past time validation.
 - Undo uses a per-service `CustomStack<ReservationUndoAction>` only for safe operations: cancellation with no promotion and deletion of a `Waitlisted` request. Undo revalidates facility active status, future start and conflicts before restoring; Admin may undo any latest entry, other users only their own. Operations that promoted another request are intentionally not undoable.
-- `CampusDataStore` maintains `FacilitiesById`, `FacilitiesByName`, `FacilityNames` BST and `ReservationsByStartTime` BST in `RebuildIndexes()`. Every mutation restores records/positions, rebuilds indexes and rewrites the previous CSV on `StorageException`.
+- `CampusDataStore` maintains `FacilitiesById`, `FacilitiesByName`, `FacilityNames` BST and `ReservationsByStartTime` BST in `RebuildIndexes()`. Every mutation restores records/positions, rebuilds indexes and rewrites the previous .txt file on `StorageException`.
 
 ### Consequences
 - Overlap and promotion rules are deterministic, explainable and enforced in services regardless of hidden UI controls.
@@ -448,7 +448,7 @@ Phase 8 adds facility management and conflict-free reservations with a first-com
 
 ### Alternatives considered
 - Treating `end == start` as an overlap — rejected as needlessly blocking consecutive bookings.
-- Storing the waiting queue as a separate persisted CSV — rejected because the authoritative reservations list plus status and creation timestamp already determines FCFS order, and a second persisted collection could drift.
+- Storing the waiting queue as a separate persisted `.txt` file — rejected because the authoritative reservations list plus status and creation timestamp already determines FCFS order, and a second persisted collection could drift.
 - Allowing only Admin to request bookings or see the waiting list — rejected; students/faculty need to book and understand queue position, with services limiting them to their own reservations.
 - Making every cancellation undoable, including ones that promoted a request — rejected because demoting a promoted booking would surprise another user and complicate conflict guarantees.
 - Allowing Admin override to ignore inactive facilities or past times — rejected; those are validation invariants rather than booking conflicts.

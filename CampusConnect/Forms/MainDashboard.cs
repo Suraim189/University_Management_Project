@@ -565,7 +565,7 @@ public partial class MainDashboard : Form
 
         _footerDataLabel!.ForeColor = Theme.TextSecondary;
         _footerDataLabel.Text = "Data loaded  •  " + summary.TotalRecords
-            + " records in CSV storage  •  Custom DSA indexes ready";
+            + " records in text files  •  Custom DSA indexes ready";
     }
 
     private void RefreshButton_Click(object? sender, EventArgs e)

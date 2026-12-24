@@ -8,7 +8,7 @@ Testing is a phase gate, not an afterthought. Every required DSA and every modul
 |---|---|---|
 | Unit | One structure/algorithm/service method | `CampusConnect.Tests/` (xUnit) |
 | Integration | Service + repository + indexes together | `CampusConnect.Tests/` |
-| Persistence | CSV round-trip, malformed rows, missing files, write failure | `CampusConnect.Tests/` + manual |
+| Persistence | text-file round-trip, malformed rows, missing files, write failure | `CampusConnect.Tests/` + manual |
 | UI smoke | Forms open, validation messages, role-based navigation | Manual checklist |
 | Acceptance | Full end-to-end campus scenario | Manual + demo |
 
@@ -98,7 +98,7 @@ If the WinForms project cannot be referenced cleanly by the test runner, extract
 
 ## Persistence and failure cases
 
-> **Implemented and green (Phase 4):** 37 automated tests cover CSV escaping/parsing, atomic writes, `.bak` backups, missing files, malformed rows, invalid CSV text, duplicate index keys and round-trip persistence for all 12 entities (`CsvTextTests`, `FileManagerTests`, `CsvRowTests`, `CampusDataStoreTests`).
+> **Implemented and green (Phase 4):** 37 automated tests cover escaping/parsing, atomic writes, `.bak` backups, missing files, malformed rows, invalid comma-separated text, duplicate index keys and round-trip persistence for all 12 entities (`CsvTextTests`, `FileManagerTests`, `CsvRowTests`, `CampusDataStoreTests`).
 
 - Text containing `,`, `"`, CR/LF round-trips correctly.
 - A row with too few/many columns is skipped and counted; the app still starts.

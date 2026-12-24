@@ -3,10 +3,10 @@ using CampusConnect.Models;
 
 namespace CampusConnect.DataAccess;
 
-/// <summary>Reads and writes maintenance complaints in <c>Data/complaints.csv</c>.</summary>
+/// <summary>Reads and writes maintenance complaints in <c>Data/complaints.txt</c>.</summary>
 public sealed class ComplaintRepository
 {
-    public const string FileName = "complaints.csv";
+    public const string FileName = "complaints.txt";
 
     private static readonly string[] Header =
     {

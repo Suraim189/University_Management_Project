@@ -275,7 +275,7 @@ public sealed class AuthenticationServiceTests
             CampusDataStore store = CampusDataStore.Load(folder);
             AddUser(store, "USR-0001", "admin", "Admin@123", Role.Admin, isActive: true);
 
-            string activitiesPath = Path.Combine(folder, "activities.csv");
+            string activitiesPath = Path.Combine(folder, "activities.txt");
 
             File.Delete(activitiesPath);
             Directory.CreateDirectory(activitiesPath);
@@ -306,7 +306,7 @@ public sealed class AuthenticationServiceTests
 
         try
         {
-            CopyCsvFiles(sourceDataFolder, folder);
+            CopyTextFiles(sourceDataFolder, folder);
 
             CampusDataStore store = CampusDataStore.Load(folder);
             AuthenticationService service = new AuthenticationService(store);
@@ -361,9 +361,9 @@ public sealed class AuthenticationServiceTests
         store.RebuildIndexes();
     }
 
-    private static void CopyCsvFiles(string sourceFolder, string targetFolder)
+    private static void CopyTextFiles(string sourceFolder, string targetFolder)
     {
-        string[] files = Directory.GetFiles(sourceFolder, "*.csv");
+        string[] files = Directory.GetFiles(sourceFolder, "*.txt");
 
         for (int i = 0; i < files.Length; i++)
         {

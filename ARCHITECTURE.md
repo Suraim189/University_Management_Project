@@ -17,7 +17,7 @@ CampusConnect uses a **layered architecture**. Each layer has one job. Forms do 
                 │                              │
 ┌───────────────▼──────────────┐  ┌────────────▼──────────────┐
 │  DataStructures / Algorithms │  │  DataAccess (repositories)│
-│  Generic, reusable, no UI    │  │  CSV read/write, files    │
+│  Generic, reusable, no UI    │  │  .txt read/write, files    │
 └──────────────────────────────┘  └────────────┬──────────────┘
                                                │
                                   ┌────────────▼──────────────┐
@@ -27,13 +27,13 @@ CampusConnect uses a **layered architecture**. Each layer has one job. Forms do 
 
 | Layer | Responsibility | Must not do |
 |---|---|---|
-| `Forms` | Read input, call services, display data/validation, navigation | Implement DSA, parse CSV, duplicate business rules |
+| `Forms` | Read input, call services, display data/validation, navigation | Implement DSA, parse data files, duplicate business rules |
 | `Models` | Represent users, students, facilities, complaints, etc. | Reference controls, services or forms |
 | `DataStructures` | Generic custom structures (list, stack, queue, BST, heap, hash table, graph) | Reference WinForms or business types |
 | `Algorithms` | Searching, sorting, DFS, Dijkstra, Prim | Reference WinForms or specific forms |
 | `Services` | Coordinate workflows, validate, authorize, maintain indexes | Show `MessageBox`, manipulate controls |
-| `DataAccess` | Load/save records, safe CSV escaping, atomic writes | Contain business rules or UI logic |
-| `Utilities` | Validation, ID generation, password hashing, date/csv helpers | Hold module state |
+| `DataAccess` | Load/save records, safe escaping, atomic writes | Contain business rules or UI logic |
+| `Utilities` | Validation, ID generation, password hashing, date/text helpers | Hold module state |
 
 ## Dependency rules
 
@@ -76,7 +76,7 @@ One authoritative model definition per entity, owned by the team (see [docs/TEAM
 
 ```text
 Program.Main
-  └─► CampusDataStore.Load()               create missing CSVs, load lists, rebuild indexes
+  └─► CampusDataStore.Load()               create missing text data files, load lists, rebuild indexes
       └─► AuthenticationService            verifies login against UsersByUsername
           └─► LoginForm                    username/password/role session
               └─► MainDashboard (Phase 6)  role-aware shell; on logout return to LoginForm
@@ -89,7 +89,7 @@ Index rebuild rules:
 - **BST** = ordered index keyed by the field used for sorted views (name, date, score).
 - **Heaps/queues** = derived views rebuilt from records with eligible status.
 
-If a CSV file is missing, start with an empty collection and log a warning — do not crash. If a row is malformed, skip it, count it and surface the count in the UI/log.
+If a text data file is missing, start with an empty collection and log a warning — do not crash. If a row is malformed, skip it, count it and surface the count in the UI/log.
 
 ### Request flow (example: create reservation)
 
@@ -118,7 +118,7 @@ Mutation sequence for add / update / delete:
 2. Snapshot the affected record (for rollback and undo).
 3. Mutate the authoritative list.
 4. Update every index: hash table, BST, heap/queue views.
-5. Persist to CSV.
+5. Persist to the `.txt` data files.
 6. If persistence fails, roll back both the list and indexes, then report the error.
 7. On success, push an undo action (only for explicitly reversible operations).
 
@@ -126,11 +126,12 @@ Never leave a half-updated index. Services must expose a single method per mutat
 
 ## Persistence
 
-- One CSV file per entity under `Data/`, UTF-8, header row required.
+- One `.txt` text data file per entity under `Data/`, UTF-8, header row required.
 - RFC 4180-style escaping: wrap fields containing comma, quote, CR or LF in double quotes and double embedded quotes.
 - Dates/times in ISO 8601 (`yyyy-MM-ddTHH:mm:ss`); enums by name; booleans as `true`/`false`.
 - Write atomically: write `<file>.tmp`, flush, then replace the original. Never truncate the only good file before the new content is complete.
 - Keep a `.bak` of the previous file when practical.
+- Each `.txt` file stores comma-separated rows with RFC 4180-style quoting; `CsvText`, `CsvFile`, `CsvTable` and `CsvRow` keep their names because they implement that format.
 - Full schema in [DATA_MODEL.md](DATA_MODEL.md).
 
 Phase 4 implementation (2026-12-18):
@@ -140,7 +141,7 @@ Phase 4 implementation (2026-12-18):
 | `FileManager` | `DataAccess/FileManager.cs` | missing-folder/file creation, safe read, atomic write + `.bak` |
 | `CsvText` | `Utilities/CsvText.cs` | RFC 4180 escape, format and character-by-character parse |
 | `CsvTable`, `CsvFile`, `CsvRow` | `DataAccess/` | table object, file read/write, invariant field conversions |
-| 12 `*Repository` classes | `DataAccess/` | one CSV file per entity, skip-and-count malformed rows |
+| 12 `*Repository` classes | `DataAccess/` | one text data file per entity, skip-and-count malformed rows |
 | `CampusDataStore` | `DataAccess/CampusDataStore.cs` | authoritative lists, hash/BST indexes, `Load`, `Reload`, `SaveAll`, `RebuildIndexes` |
 | `StorageException` | `Utilities/StorageException.cs` | readable read/write failure shown by the UI |
 
@@ -168,7 +169,7 @@ Phase 5 implementation (2026-12-18):
 | `LoginForm` | `Forms/LoginForm.cs` | username, masked password, show/hide, Login, Exit, error/status labels |
 | `SessionForm` | `Forms/SessionForm.cs` | temporary Phase 5 session summary; removed in Phase 6 |
 
-`AuthenticationService` returns the same `"Invalid username or password."` failure for unknown, inactive and wrong-password accounts. Successful login appends a `Login` activity (never containing the password) and persists `activities.csv`; if the write fails, the in-memory activity is removed. Forms never read CSV or verify hashes directly.
+`AuthenticationService` returns the same `"Invalid username or password."` failure for unknown, inactive and wrong-password accounts. Successful login appends a `Login` activity (never containing the password) and persists `activities.txt`; if the write fails, the in-memory activity is removed. Forms never read data files or verify hashes directly.
 
 Phase 6 implementation (2026-12-20):
 
@@ -191,14 +192,14 @@ Phase 7 implementation (2026-12-23):
 |---|---|---|
 | `StudentService`, `FacultyService` | `Services/` | Admin create/update/activate/deactivate/hard-delete; Admin+Faculty directory search/sort; own-role profile read (`GetOwnProfile`: Student via `StudentService`, Faculty via `FacultyService`); field validation, cross-role email/username uniqueness, index sync, persistence and rollback |
 | `DepartmentService` | `Services/DepartmentService.cs` | Admin CRUD; Admin+Faculty list/search/sort and membership view; case-insensitive unique name; delete blocked while members reference it |
-| `ActivityLogger` | `Services/ActivityLogger.cs` | append one people/department audit activity (and Phase 8's `AppendBatch` for linked activity rows) and persist `activities.csv`; remove appended rows if saving fails |
+| `ActivityLogger` | `Services/ActivityLogger.cs` | append one people/department audit activity (and Phase 8's `AppendBatch` for linked activity rows) and persist `activities.txt`; remove appended rows if saving fails |
 | Profiles and DTOs | `Services/StudentProfile.cs`, `FacultyProfile.cs`, `DepartmentProfile.cs`, `DepartmentMember.cs`, `DepartmentMembers.cs`, `PeopleRequests.cs` | safe copies for forms and explicit create/update request objects |
 | Exceptions | `Utilities/DuplicateException.cs`, `ConflictException.cs`, `NotFoundException.cs` | typed service errors (`DuplicateException.FieldName` lets forms focus the field) |
 | Indexes | `DataAccess/CampusDataStore.cs` | `UsersById`, `StudentsByUserId`, `FacultyByUserId`, `DepartmentsById`, `DepartmentsByName` (case-insensitive) and `DepartmentNames` BST, rebuilt by `RebuildIndexes()` |
 | `StudentForm`, `FacultyForm`, `DepartmentForm` | `Forms/` | add/edit/delete/deactivate/search/sort UIs and the department Students/Faculty membership view; Admin sees edit controls, Faculty gets read-only views |
 | `ThemedComboBox`, `DataGridStyle` | `Forms/UI/` | themed drop-downs and consistent data-grid painting used by the Phase 7 forms |
 
-Phase 7 mutation transaction: validate and snapshot affected values/positions, mutate the authoritative linked lists, call `RebuildIndexes()`, save the affected CSVs (people: `users.csv` + `students.csv` or `faculty.csv`; department: `departments.csv`), then append/save the activity. On `StorageException` the service restores the in-memory records and saved files, rebuilds indexes and rethrows. `MainDashboard` loads `StudentForm`/`FacultyForm`/`DepartmentForm` as visible child controls in the existing content host; `DataChanged` refreshes the dashboard footer.
+Phase 7 mutation transaction: validate and snapshot affected values/positions, mutate the authoritative linked lists, call `RebuildIndexes()`, save the affected text data files (people: `users.txt` + `students.txt` or `faculty.txt`; department: `departments.txt`), then append/save the activity. On `StorageException` the service restores the in-memory records and saved files, rebuilds indexes and rethrows. `MainDashboard` loads `StudentForm`/`FacultyForm`/`DepartmentForm` as visible child controls in the existing content host; `DataChanged` refreshes the dashboard footer.
 
 Phase 8 implementation (2026-12-23):
 
@@ -208,12 +209,12 @@ Phase 8 implementation (2026-12-23):
 | `ReservationService` | `Services/ReservationService.cs` | authenticated list/search/sort/find/create/cancel/delete-waitlisted/FCFS waiting list/undo; owner-or-Admin visibility and management; future start/end validation; overlap rejection against `Confirmed` bookings; waitlist creation; Admin conflict override with required/logged reason; revalidated earliest-eligible promotion; `CustomStack` undo for safe actions; index sync, persistence and rollback |
 | `FacilityProfile`, `FacilityLocationOption`, `FacilityRequests.cs` | `Services/` | safe facility view copies, campus location choices and create/update request DTOs |
 | `ReservationProfile`, `ReservationRequests.cs`, `ReservationResults.cs` | `Services/` | safe reservation view copies, create request DTO and cancellation/undo result objects |
-| `ActivityLogger.AppendBatch` | `Services/ActivityLogger.cs` | append linked activity rows (e.g., cancellation + promotion) with one `activities.csv` save and rollback on failure |
+| `ActivityLogger.AppendBatch` | `Services/ActivityLogger.cs` | append linked activity rows (e.g., cancellation + promotion) with one `activities.txt` save and rollback on failure |
 | Indexes | `DataAccess/CampusDataStore.cs` | `FacilitiesById`, `FacilitiesByName` (case-insensitive), `FacilityNames` BST and `ReservationsByStartTime` BST (`StartTime`, then `ReservationId`), rebuilt by `RebuildIndexes()` |
 | `FacilityForm`, `ReservationForm` | `Forms/` | Phase 8 modules with list/search/sort grids, inline validation/result banners, role-aware controls, FCFS waiting-list grid and confirmation dialogs for destructive/cancel actions |
 | Wiring | `Program.cs`, `Forms/LoginForm.cs`, `Forms/MainDashboard.cs` | construct and inject `FacilityService`/`ReservationService`; open real forms for Facilities and Reservations and refresh the dashboard footer on `DataChanged` |
 
-Phase 8 mutation transaction: validate and snapshot affected values/statuses/positions, mutate the authoritative linked lists, call `RebuildIndexes()`, save `facilities.csv` or `reservations.csv`, then append/save activity rows. Cancel + promotion changes two records and logs two activity rows through `ActivityLogger.AppendBatch` with one save. On `StorageException` the service restores all changed in-memory records/positions, rebuilds indexes, rewrites the previous CSV and rethrows. Waitlisted FCFS queues are built on demand in `ReservationService` with `CustomQueue<Reservation>` from `Waitlisted` rows ordered by `(CreatedAt, ReservationId)`; undo actions are held in a per-service `CustomStack<ReservationUndoAction>` (not persisted).
+Phase 8 mutation transaction: validate and snapshot affected values/statuses/positions, mutate the authoritative linked lists, call `RebuildIndexes()`, save `facilities.txt` or `reservations.txt`, then append/save activity rows. Cancel + promotion changes two records and logs two activity rows through `ActivityLogger.AppendBatch` with one save. On `StorageException` the service restores all changed in-memory records/positions, rebuilds indexes, rewrites the previous .txt file and rethrows. Waitlisted FCFS queues are built on demand in `ReservationService` with `CustomQueue<Reservation>` from `Waitlisted` rows ordered by `(CreatedAt, ReservationId)`; undo actions are held in a per-service `CustomStack<ReservationUndoAction>` (not persisted).
 
 ## UI shell
 

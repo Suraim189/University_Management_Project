@@ -19,7 +19,7 @@ public enum FacilitySortField
 /// <summary>
 /// Facility management rules: authorization, validation, unique names,
 /// capacity and location checks, linked-list mutations, synchronized indexes,
-/// CSV persistence and activity logging. Admin accounts manage facilities;
+/// text-file persistence and activity logging. Admin accounts manage facilities;
 /// every signed-in role may read the facility directory for booking.
 /// </summary>
 public sealed class FacilityService
@@ -134,7 +134,7 @@ public sealed class FacilityService
     }
 
     /// <summary>
-    /// Creates a facility after validation, index rebuild, CSV save and
+    /// Creates a facility after validation, index rebuild, text file save and
     /// activity log. Rolls back memory, indexes and the file on save failure.
     /// </summary>
     public FacilityProfile CreateFacility(
@@ -590,7 +590,7 @@ public sealed class FacilityService
         {
             throw new StorageException(
                 originalException.Message
-                + " The in-memory data was restored, but the previous CSV file "
+                + " The in-memory data was restored, but the previous text data file "
                 + "could not be rewritten: " + restoreException.Message,
                 originalException);
         }

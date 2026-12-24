@@ -3,10 +3,10 @@ using CampusConnect.Models;
 
 namespace CampusConnect.DataAccess;
 
-/// <summary>Reads and writes campus events in <c>Data/events.csv</c>.</summary>
+/// <summary>Reads and writes campus events in <c>Data/events.txt</c>.</summary>
 public sealed class EventRepository
 {
-    public const string FileName = "events.csv";
+    public const string FileName = "events.txt";
 
     private static readonly string[] Header =
     {

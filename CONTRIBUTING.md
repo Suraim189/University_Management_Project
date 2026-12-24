@@ -55,7 +55,7 @@ Before requesting review:
 - [ ] Solution builds with zero errors.
 - [ ] `dotnet test` passes (once tests exist).
 - [ ] No prohibited built-in collection or library sort/search was introduced.
-- [ ] Layers respected (no CSV parsing in Forms, no `MessageBox` in Services).
+- [ ] Layers respected (no comma-separated text parsing in Forms, no `MessageBox` in Services).
 - [ ] Models are reused, not duplicated.
 - [ ] Indexes and persistence updated for every mutation.
 - [ ] Input validation and edge cases handled.
@@ -90,15 +90,15 @@ PR description must state: what changed, why, files touched, how tested, and any
 
 | Layer | Allowed | Forbidden |
 |---|---|---|
-| Forms | controls, service calls, result display | algorithms, CSV parsing, direct repositories |
+| Forms | controls, service calls, result display | algorithms, comma-separated text parsing, direct repositories |
 | Services | validation, authorization, indexes, orchestration | `MessageBox`, control references |
-| DataAccess | CSV read/write, atomic file ops | business rules |
+| DataAccess | text-file read/write, atomic file ops | business rules |
 | DataStructures | generic structures | WinForms/business types |
 | Models | plain data | services/forms/UI |
 
 ## Data files
 
-- `Data/*.csv` seed files are committed so everyone runs the same demo data.
+- `Data/*.txt` seed files are committed so everyone runs the same demo data.
 - Runtime testing will modify them. Before committing, restore the seed:
   `git checkout -- Data/`
 - If you intentionally change the seed, do it in a dedicated `chore(data): ...` commit and mention it in the PR.
@@ -110,7 +110,7 @@ Update docs in the **same PR** as the code when you change:
 
 | Change | Update |
 |---|---|
-| Model fields, enums, CSV columns | [DATA_MODEL.md](DATA_MODEL.md) |
+| Model fields, enums, file columns | [DATA_MODEL.md](DATA_MODEL.md) |
 | Layers, folders, namespaces, flows | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | DSA API, complexity, edge cases | [DSA_GUIDE.md](DSA_GUIDE.md) |
 | Feature rules, screens, workflows | [MODULES.md](MODULES.md) |

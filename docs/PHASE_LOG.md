@@ -10,11 +10,12 @@ Running record of completed phases. Update at every gate: what was done, files a
 | 2026-12-11 | 1 — Setup | ✅ | Created `CampusConnect.sln`, WinForms project, folder/layer skeleton, `global.json`, `.editorconfig`; startup form launches | `dotnet build` → 0 warnings, 0 errors | None |
 | 2026-12-11 | 2 — Models | ✅ | Implemented 12 entities, 6 enums, `ValidationHelper`/`ValidationException`, xUnit test project | `dotnet build` clean; 32/32 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once |
 | 2026-12-11 | 3 — DSA library | ✅ | Implemented 8 custom structures, 5 sorts, 2 searches, DFS/Dijkstra/Prim; 51 new xUnit tests | `dotnet build` → 0 warnings, 0 errors; 83/83 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once |
-| 2026-12-18 | 4 — File storage & startup loading | ✅ | Implemented 12 CSV repositories, RFC 4180 parser/writer, atomic `.tmp`→replace + `.bak`, `CampusDataStore` with hash/BST indexes, seed CSV files, startup loading; 37 new tests | `dotnet build` → 0 warnings, 0 errors; 120/120 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once |
+| 2026-12-18 | 4 — File storage & startup loading | ✅ | Implemented 12 text-file repositories, RFC 4180 parser/writer, atomic `.tmp`→replace + `.bak`, `CampusDataStore` with hash/BST indexes, seed text data files, startup loading; 37 new tests | `dotnet build` → 0 warnings, 0 errors; 120/120 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once |
 | 2026-12-18 | 5 — Login, authentication & roles | ✅ | Implemented PBKDF2 hashing, user lookup, login/session/authorization services, LoginForm, temporary SessionForm and login activity logging; 55 new tests | `dotnet build` → 0 warnings, 0 errors; 175/175 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once; Phase 6 replaces SessionForm with MainDashboard |
 | 2026-12-20 | 6 — Dashboard & navigation shell | ✅ | Implemented custom `Forms/UI/` design system, redesigned `LoginForm`, role-aware `MainDashboard`, `DashboardService`/`DashboardSummary`, `DashboardHomeView`, `ModulePlaceholderView` and 11 tests; removed `SessionForm` | `dotnet build` → 0 warnings, 0 errors; 186/186 tests pass (net8.0 core harness, repeated runs) | Run `dotnet test` on Windows once; modules scheduled for Phases 7–13 show placeholders; interactive mouse/keyboard check under Wine limited |
-| 2026-12-23 | 7 — Students, faculty & departments | ✅ | Implemented `StudentService`, `FacultyService`, `DepartmentService`, typed exceptions, `ActivityLogger`, expanded people/department indexes, real `StudentForm`/`FacultyForm`/`DepartmentForm` modules with membership view and 48 tests | `dotnet build` → 0 warnings, 0 errors; 234/234 tests pass (`net8.0` core harness) | Run `dotnet test` on Windows once; WinForms interactive automation under Wine limited; student/faculty status lives in `users.csv` |
+| 2026-12-23 | 7 — Students, faculty & departments | ✅ | Implemented `StudentService`, `FacultyService`, `DepartmentService`, typed exceptions, `ActivityLogger`, expanded people/department indexes, real `StudentForm`/`FacultyForm`/`DepartmentForm` modules with membership view and 48 tests | `dotnet build` → 0 warnings, 0 errors; 234/234 tests pass (`net8.0` core harness) | Run `dotnet test` on Windows once; WinForms interactive automation under Wine limited; student/faculty status lives in `users.txt` |
 | 2026-12-23 | 8 — Facilities & reservations | ✅ | Implemented `FacilityService`, `ReservationService` (FCFS queue, revalidated promotion, Admin override, safe stack undo), facility/reservation indexes, batched `ActivityLogger`, real `FacilityForm`/`ReservationForm` modules and 38 tests | `dotnet build` → 0 warnings, 0 errors; 272/272 tests pass (`net8.0` core harness); Wine UI preview checks passed | Run `dotnet test` on Windows once; interactive keyboard/mouse smoke test still recommended; reservation undo stack is in memory per service instance |
+| 2026-12-24 | Storage maintenance — `.txt` data files | ✅ | Switched all 12 data files to `.txt`; updated repositories, UI labels, tests, seed data and docs while keeping RFC 4180-safe comma-separated contents | `dotnet build` → 0 warnings, 0 errors; 272/272 tests pass (`net8.0` core harness) | Run `dotnet test` on Windows once |
 | | 9 — Complaints | ⬜ | | | |
 | | 10 — Events | ⬜ | | | |
 | | 11 — Navigation | ⬜ | | | |
@@ -68,12 +69,12 @@ Running record of completed phases. Update at every gate: what was done, files a
   - `DataAccess/CsvTable.cs`, `CsvFile.cs`, `CsvRow.cs` — table model, header/row read/write, invariant conversions for int/double/bool/DateTime/enum with optional text support.
   - 12 repositories: `UserRepository`, `StudentRepository`, `FacultyRepository`, `DepartmentRepository`, `FacilityRepository`, `ReservationRepository`, `ComplaintRepository`, `EventRepository`, `EventRegistrationRepository`, `ActivityRepository`, `CampusLocationRepository`, `CampusEdgeRepository`.
   - `DataAccess/CampusDataStore.cs` — authoritative `CustomLinkedList<T>` per entity, hash indexes (users by username, students by registration no., faculty by ID, reservations by ID, complaints by ID), BST indexes (student registration numbers, faculty IDs), `Load`, `Reload`, `EnsureDataFiles`, `SaveAll`, `RebuildIndexes`.
-  - `CampusConnect/Data/*.csv` — all 12 seed files with real PBKDF2 hashes for the documented demo passwords.
+  - `CampusConnect/Data/*.txt` — all 12 seed files with real PBKDF2 hashes for the documented demo passwords.
   - `CampusConnect.Tests/CsvTextTests.cs` (15), `FileManagerTests.cs` (8), `CsvRowTests.cs` (7), `CampusDataStoreTests.cs` (7).
 - **Changed:** `Program.cs` loads `CampusDataStore` from `AppContext.BaseDirectory/Data` at startup and passes a storage summary to `StartupForm`; `StartupForm` shows record/skip/duplicate counts or the load error.
 - **Verification:** `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. Full suite → 120 passed, 0 failed (83 previous + 37 new) through the `net8.0` harness. Visual check: published `win-x64` build launched under Wine; the startup form showed "Loaded 19 records; skipped 0 bad rows; ignored 0 duplicate keys." (see `docs/screenshots/phase4-startup.png`).
 - **Implementation notes:**
-  - Malformed rows and wrong column counts are skipped and counted; invalid CSV text in one file is reported in `Warnings` and the other files still load.
+  - Malformed rows and wrong column counts are skipped and counted; invalid comma-separated text in one file is reported in `Warnings` and the other files still load.
   - Duplicate index keys are ignored and counted rather than crashing startup.
   - Phase 4 indexes are lookup indexes only. Sorted BST views for reservations and the complaint max-heap / waitlist queues are built by their services in Phases 7–10, so they stay in sync with business rules.
   - `Data/` is copied next to the executable by the `.csproj`; reset with `git checkout -- Data/`.
@@ -104,7 +105,7 @@ Running record of completed phases. Update at every gate: what was done, files a
 - **Implementation notes:**
   - Unknown username, inactive account and wrong password all return the same `"Invalid username or password."` message; blank fields return `"Enter your username and password."`.
   - Admin display name falls back to the stored username; Student/Faculty display names come from their profile `FullName` joined by `UserId` (fallback username).
-  - Successful login appends a `Login` activity (no password in description) and saves `activities.csv` atomically; if the save fails the appended activity is removed and login fails with `StorageException`.
+  - Successful login appends a `Login` activity (no password in description) and saves `activities.txt` atomically; if the save fails the appended activity is removed and login fails with `StorageException`.
   - Authorization checks throw `AuthorizationException` from services; `LoginForm` only hides session navigation for Phase 6 later.
   - `StartupForm` files remain in the repo as historical Phase 1/4 UI but are no longer launched.
   - WinForms keyboard automation under Wine did not target the form reliably on this Linux host; interactive form behavior is covered by service tests, and a manual Windows run is still part of the checklist.
@@ -149,7 +150,7 @@ Running record of completed phases. Update at every gate: what was done, files a
   - `Services/StudentService.cs` — Admin CRUD, activate/deactivate and guarded hard delete; Admin+Faculty directory search/sort; Student own-profile read; validation, duplicate checks, index sync, persistence and rollback.
   - `Services/FacultyService.cs` — Faculty equivalent with faculty ID/designation rules and own-profile read for Faculty sessions.
   - `Services/DepartmentService.cs` — Admin CRUD, Admin+Faculty list/search/sort, membership view and delete blocked while students/faculty reference the department.
-  - `Services/ActivityLogger.cs` — appends a people/department audit row to `Activities` and persists `activities.csv`, removing the appended row if saving fails.
+  - `Services/ActivityLogger.cs` — appends a people/department audit row to `Activities` and persists `activities.txt`, removing the appended row if saving fails.
   - `Utilities/DuplicateException.cs` (with `FieldName`), `ConflictException.cs` and `NotFoundException.cs` — typed service errors for forms.
   - Real `Forms/StudentForm.cs`, `Forms/FacultyForm.cs` and `Forms/DepartmentForm.cs` — add/edit/delete/deactivate/search/sort views, inline validation banner, role-aware read-only mode for Faculty, and one grid with Students/Faculty selector for department members.
   - `Forms/UI/ThemedComboBox.cs` and `Forms/UI/DataGridStyle.cs` — consistent Phase 7 UI helpers.
@@ -165,7 +166,7 @@ Running record of completed phases. Update at every gate: what was done, files a
   - Search: exact registration/faculty ID uses the hash table; unfiltered sort by registration/faculty ID walks the BST; other columns use `SortAlgorithms.MergeSort` with deterministic ID tie-breaks.
   - Emails are unique across both students and faculty. Usernames are unique case-insensitively through `UsersByUsername`; department names are unique case-insensitively through `DepartmentsByName`.
   - Hard delete of a student/faculty is blocked by reservations, complaints or event registrations (`ConflictException`); deactivation keeps history and blocks login. Department deletion is blocked while any student or faculty belongs to it.
-  - Student/faculty `IsActive` is persisted only in `users.csv` (role profile files have no active column), so status changes save both files; rollback restores memory, indexes and files on `StorageException`.
+  - Student/faculty `IsActive` is persisted only in `users.txt` (role profile files have no active column), so status changes save both files; rollback restores memory, indexes and files on `StorageException`.
   - Student own-profile read and Faculty own-profile read are enforced in services; dedicated self-profile screens are outside Phase 7 scope.
   - `StudentForm`/`FacultyForm`/`DepartmentForm` are custom-built WinForms controls following the existing `Forms/UI` design system; Forms call services only and contain no business algorithms.
   - WinForms mouse/keyboard automation under Wine remained unreliable, so UI checks used direct control clicks and screenshots; a manual Windows smoke test is still required.
@@ -176,15 +177,15 @@ Running record of completed phases. Update at every gate: what was done, files a
 - **Date:** 2026-12-23
 - **Status:** ✅ done
 - **Added:**
-  - `Services/FacilityService.cs` — Admin create/update/activate/deactivate/delete and location choices; all signed-in roles list/search/sort/find facilities; validation for unique case-insensitive name, existing location, positive capacity, explicit/auto IDs; guarded delete blocked while any reservation references the facility; synchronized indexes, CSV save and rollback.
-  - `Services/ReservationService.cs` — authenticated list/search/sort/find/create/cancel/delete-waitlisted/waiting-list/undo; owner-or-Admin visibility and management; validation for future time ranges and active existing facility; overlap rejection against `Confirmed` reservations; optional `Waitlisted` request; Admin-only override with required/logged reason; FCFS promotion on cancellation; safe `CustomStack` undo; synchronized indexes, CSV save and rollback.
+  - `Services/FacilityService.cs` — Admin create/update/activate/deactivate/delete and location choices; all signed-in roles list/search/sort/find facilities; validation for unique case-insensitive name, existing location, positive capacity, explicit/auto IDs; guarded delete blocked while any reservation references the facility; synchronized indexes, text-file save and rollback.
+  - `Services/ReservationService.cs` — authenticated list/search/sort/find/create/cancel/delete-waitlisted/waiting-list/undo; owner-or-Admin visibility and management; validation for future time ranges and active existing facility; overlap rejection against `Confirmed` reservations; optional `Waitlisted` request; Admin-only override with required/logged reason; FCFS promotion on cancellation; safe `CustomStack` undo; synchronized indexes, text-file save and rollback.
   - `Services/FacilityProfile.cs`, `FacilityLocationOption.cs`, `FacilityRequests.cs` and `Services/ReservationProfile.cs`, `ReservationRequests.cs`, `ReservationResults.cs` — safe read-only view profiles, location choices and request/result DTOs for forms.
   - `Forms/FacilityForm.cs` and `Forms/ReservationForm.cs` — real Phase 8 modules hosted in the existing `MainDashboard` content host: facility list/search/sort, Admin editor, activate/deactivate/delete confirmation and banner feedback; reservation list/search/sort, booking request form, FCFS waiting-list grid, cancel/delete/undo actions, Admin override controls and role-aware banner messages.
   - `CampusDataStore` indexes `FacilitiesById`, `FacilitiesByName` (case-insensitive), `FacilityNames` (`CustomBST<string>`) and `ReservationsByStartTime` (`CustomBST<Reservation>` ordered by `StartTime` then `ReservationId`).
   - `CampusConnect.Tests/FacilityServiceTests.cs` (14) and `ReservationServiceTests.cs` (24) — 38 new cases; `CampusDataStoreTests` extended to assert the new indexes rebuild from seed data.
   - `docs/screenshots/phase8-*.png` — Wine visual checks of facility, validation, waitlist, undo and Admin override screens.
 - **Changed:**
-  - `Services/ActivityLogger.cs` — `AppendBatch` appends linked activity rows (e.g., cancellation + promotion) with one `activities.csv` save and reverse-order removal on failure; `Append` delegates to it.
+  - `Services/ActivityLogger.cs` — `AppendBatch` appends linked activity rows (e.g., cancellation + promotion) with one `activities.txt` save and reverse-order removal on failure; `Append` delegates to it.
   - `Program.cs`, `Forms/LoginForm.cs`, `Forms/MainDashboard.cs` — construct and inject `FacilityService`/`ReservationService`; Facilities and Reservations navigation opens the real forms and refreshes the dashboard footer after `DataChanged`.
   - Docs updated: `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `DSA_GUIDE.md`, `MODULES.md`, `TESTING.md`, `README.md`, `CHANGELOG.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/DECISIONS.md` (ADR-017) and this log.
 - **Verification:** `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. Full suite → 272 passed, 0 failed (234 previous + 38 new) through the `/tmp/opencode/CoreVerify` `net8.0` harness. A published `win-x64` preview host under Wine ran end-to-end UI checks: Admin navigation (Facilities/Reservations forms), facility add with generated ID, duplicate-name validation banner, deactivate toggle, student role-filtered navigation and own reservation rows, free-slot booking, conflict rejection, waitlist creation, safe undo back to `Waitlisted`, Admin override requiring a reason and saving a logged override, plus screenshots. `dotnet test` still needs a final run on Windows because the test project targets `net8.0-windows`.
@@ -192,13 +193,23 @@ Running record of completed phases. Update at every gate: what was done, files a
   - Facility name matching is case-insensitive through `FacilitiesByName`; `FacilityNames` supplies ordered name views. Facility deletion is blocked by any referencing reservation regardless of status, so history stays intact via deactivation.
   - Overlap uses half-open intervals: `newStart < existingEnd && newEnd > existingStart`; `end == start` back-to-back bookings are allowed. Only `Confirmed` reservations block a facility.
   - The FCFS waiting queue is a derived view built on demand for one facility from `Waitlisted` reservations sorted by `(CreatedAt, ReservationId)` and loaded into a `CustomQueue<Reservation>`. Promotion dequeues until the earliest eligible request passes revalidation: future valid slot, active existing facility and no new overlap.
-  - Cancelling a `Confirmed` reservation can modify two records (cancelled + promoted) and logs both audit rows in one batch; storage failure restores both statuses, indexes and CSV.
+  - Cancelling a `Confirmed` reservation can modify two records (cancelled + promoted) and logs both audit rows in one batch; storage failure restores both statuses, indexes and the text data files.
   - Admin override requires `AllowAdminOverride`, Admin role and a non-blank reason, logs `ReservationOverride`, and cannot bypass missing/inactive facilities or invalid/past time ranges.
   - Undo is stack-based and only pushed for safe operations: cancellation with no promotion (including a `Waitlisted` request) and deletion of a `Waitlisted` request. Undo revalidates conflicts, future start and active facility; the stack is in-memory per `ReservationService` instance and LIFO (not persisted across restart). Cancel-with-promotion is intentionally not undoable to avoid demoting the promoted request.
   - `ReservationForm` accepts `yyyy-MM-dd HH:mm` text fields parsed with `InvariantCulture`; compact grids use tooltips for full values and messages.
   - WinForms interactive automation under Wine remained limited; forms are verified through the published preview checks/screenshots and a manual Windows smoke test is still recommended.
 - **Follow-up:** run `dotnet test` and the Phase 8 UI checklist on Windows; Phase 9 implements complaints and maintenance modules inside the same `MainDashboard` content host.
 - **Exit condition:** conflict rejection, FCFS waitlist order, eligible promotion, Admin override logging, safe undo, persistence, index sync and role authorization are covered by tests; build is clean and all 272 tests pass. ✅
+
+### Storage maintenance — `.txt` data files
+- **Date:** 2026-12-24
+- **Status:** ✅ done
+- **Changed:** All 12 data files under `CampusConnect/Data/` now use `.txt`; every repository `FileName`, `CsvFile`/`FileManager` documentation, startup UI status text, test fixture paths and project docs were updated.
+- **Implementation notes:**
+  - `.txt` files keep the existing UTF-8 comma-separated rows with RFC 4180-style quoting/escaping, so `CsvText`, `CsvFile`, `CsvTable` and `CsvRow` keep their names and behaviour.
+  - Startup creates any missing `.txt` file with its header row; only `.txt` files are read.
+- **Verification:** `dotnet build CampusConnect.sln` → 0 warnings, 0 errors; 272/272 tests pass through `/tmp/opencode/CoreVerify` (`net8.0` core harness because the test project targets `net8.0-windows`).
+- **Follow-up:** run `dotnet test` on Windows once.
 
 ```md
 ### Phase N — Name
