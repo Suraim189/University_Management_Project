@@ -5,8 +5,28 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 ## [Unreleased]
 
 ### Planned
-- Phase 8: facilities and reservations modules.
-- Phases 9–16: complaints, events, navigation, undo/redo, reports/DSA Lab, integration, testing and demo.
+- Phase 9: complaints and maintenance modules.
+- Phases 10–16: events, navigation, undo/redo, reports/DSA Lab, integration, testing and demo.
+
+## [0.8.0] — 2026-12-23
+
+### Added
+- `FacilityService` — Admin facility CRUD, activate/deactivate and safe delete; all signed-in roles can list/search/sort/find facilities; unique case-insensitive names, existing location validation, positive capacity, auto/explicit IDs, activity logging, index sync and storage rollback.
+- `ReservationService` — request/cancel reservations, future time validation, overlap rejection against `Confirmed` bookings, waitlist requests, FCFS waiting-list queue and revalidated promotion on cancellation, Admin conflict override with required/logged reason, safe stack-based undo, role/ownership visibility and storage rollback.
+- Facility profiles/requests (`FacilityProfile`, `FacilityLocationOption`, `FacilityRequests.cs`) and reservation profiles/requests/results (`ReservationProfile`, `ReservationRequests.cs`, `ReservationResults.cs`).
+- `CampusDataStore` indexes `FacilitiesById`, `FacilitiesByName`, `FacilityNames` BST and `ReservationsByStartTime` BST (`StartTime`, then `ReservationId`).
+- `ActivityLogger.AppendBatch` to append linked audit rows with one CSV save.
+- Real `FacilityForm` and `ReservationForm` modules with role-aware controls, validation/result banners, confirmation dialogs and FCFS waiting-list grid, wired into `MainDashboard`.
+- 38 tests: `FacilityServiceTests` (14) and `ReservationServiceTests` (24).
+- ADR-017 and Phase 8 screenshots under `docs/screenshots/phase8-*.png`.
+
+### Changed
+- `Program.cs`, `LoginForm` and `MainDashboard` construct/inject `FacilityService` and `ReservationService`; Facilities and Reservations navigation opens the Phase 8 forms instead of placeholders and refreshes dashboard footer counts after edits.
+- `ActivityLogger` now supports multiple activity rows per save while retaining rollback on storage failure.
+- Updated `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `DSA_GUIDE.md`, `MODULES.md`, `TESTING.md`, `README.md`, `CHANGELOG.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/PHASE_LOG.md` and `docs/DECISIONS.md` for Phase 8.
+
+### Fixed
+- Compact facility/reservation grids use tighter cell padding and tooltips so every column remains readable without losing full values.
 
 ## [0.7.0] — 2026-12-23
 

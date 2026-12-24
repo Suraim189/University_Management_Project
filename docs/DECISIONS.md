@@ -417,3 +417,38 @@ Phase 7 adds student, faculty and department CRUD modules. The team needed consi
 - Allowing hard delete of people with history — rejected because reservations, complaints and registrations reference them and audit history should remain intact.
 - Case-sensitive department names — rejected as confusing for search and membership assignment.
 - Checking duplicates or roles only in forms — rejected by the layered architecture and service-level authorization rule.
+
+---
+
+## ADR-017 — Facility and reservation booking rules (Phase 8)
+
+- **Date:** 2026-12-23
+- **Status:** Accepted
+- **Deciders:** Team
+
+### Context
+Phase 8 adds facility management and conflict-free reservations with a first-come, first-served waiting list, safe undo and service-level authorization. The team needed explicit rules for duplicate facilities, overlap boundaries, promotion eligibility, Admin overrides, undo safety and persistence rollback across two linked reservation records.
+
+### Decision
+- `FacilityService` lets Admin create/update/activate/deactivate/delete facilities and read campus locations; every signed-in role may list/search/sort/find facilities. Facility names are unique case-insensitively through `FacilitiesByName`; location must exist; capacity must be positive; explicit Facility IDs are accepted on create when unique, otherwise `FCL-####` IDs are generated. Deletion is blocked with `ConflictException` while any reservation (any status) references the facility, so deactivation is the safe retirement path.
+- `ReservationService` allows any signed-in role to request future reservations and every role to view the FCFS waiting list for a selected facility. Admin sees/cancels all reservations; Faculty and Student see/cancel/delete/undo only their own. Time ranges require future start and `StartTime < EndTime`.
+- Overlap is tested against `Confirmed` reservations for the same facility using half-open intervals (`newStart < existingEnd && newEnd > existingStart`), so exact/partial overlaps are rejected and back-to-back bookings (`end == start`) are allowed.
+- A conflicting request becomes `Waitlisted` when `JoinWaitlist` is true. Waitlists are derived on demand from authoritative reservations: `ReservationService` collects `Waitlisted` rows for one facility, sorts by `(CreatedAt, ReservationId)` using `SortAlgorithms.MergeSort`, and loads a `CustomQueue<Reservation>` for display and promotion.
+- Cancelling a `Confirmed` booking promotes the earliest eligible `Waitlisted` request after revalidation (future valid slot, active existing facility, no conflict with other confirmed reservations), skipping ineligible rows. Cancellation + promotion save/rollback both records and log both activities together via `ActivityLogger.AppendBatch`.
+- Admin override requires the Admin role, `AllowAdminOverride` and a non-blank reason, logs `ReservationOverride`, and only bypasses a confirmed-booking conflict — not missing/inactive facility or invalid/past time validation.
+- Undo uses a per-service `CustomStack<ReservationUndoAction>` only for safe operations: cancellation with no promotion and deletion of a `Waitlisted` request. Undo revalidates facility active status, future start and conflicts before restoring; Admin may undo any latest entry, other users only their own. Operations that promoted another request are intentionally not undoable.
+- `CampusDataStore` maintains `FacilitiesById`, `FacilitiesByName`, `FacilityNames` BST and `ReservationsByStartTime` BST in `RebuildIndexes()`. Every mutation restores records/positions, rebuilds indexes and rewrites the previous CSV on `StorageException`.
+
+### Consequences
+- Overlap and promotion rules are deterministic, explainable and enforced in services regardless of hidden UI controls.
+- Facility booking history remains intact; blocked deletes and unsafe undos explain why instead of silently changing records.
+- Waitlisted views stay consistent with the authoritative linked list because the queue is rebuilt on demand, at the cost of O(k log k) ordering per request for k waitlisted rows.
+- The undo stack is in memory per service instance (LIFO across the session's reservations) and is not restored after restart; undo does not persist a redo stack.
+- Changing a slot or facility state after cancellation can make an undo invalid; such undo is rejected with a clear conflict message rather than creating an overlap.
+
+### Alternatives considered
+- Treating `end == start` as an overlap — rejected as needlessly blocking consecutive bookings.
+- Storing the waiting queue as a separate persisted CSV — rejected because the authoritative reservations list plus status and creation timestamp already determines FCFS order, and a second persisted collection could drift.
+- Allowing only Admin to request bookings or see the waiting list — rejected; students/faculty need to book and understand queue position, with services limiting them to their own reservations.
+- Making every cancellation undoable, including ones that promoted a request — rejected because demoting a promoted booking would surprise another user and complicate conflict guarantees.
+- Allowing Admin override to ignore inactive facilities or past times — rejected; those are validation invariants rather than booking conflicts.

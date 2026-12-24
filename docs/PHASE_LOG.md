@@ -14,7 +14,7 @@ Running record of completed phases. Update at every gate: what was done, files a
 | 2026-12-18 | 5 — Login, authentication & roles | ✅ | Implemented PBKDF2 hashing, user lookup, login/session/authorization services, LoginForm, temporary SessionForm and login activity logging; 55 new tests | `dotnet build` → 0 warnings, 0 errors; 175/175 tests pass (net8.0 core harness) | Run `dotnet test` on Windows once; Phase 6 replaces SessionForm with MainDashboard |
 | 2026-12-20 | 6 — Dashboard & navigation shell | ✅ | Implemented custom `Forms/UI/` design system, redesigned `LoginForm`, role-aware `MainDashboard`, `DashboardService`/`DashboardSummary`, `DashboardHomeView`, `ModulePlaceholderView` and 11 tests; removed `SessionForm` | `dotnet build` → 0 warnings, 0 errors; 186/186 tests pass (net8.0 core harness, repeated runs) | Run `dotnet test` on Windows once; modules scheduled for Phases 7–13 show placeholders; interactive mouse/keyboard check under Wine limited |
 | 2026-12-23 | 7 — Students, faculty & departments | ✅ | Implemented `StudentService`, `FacultyService`, `DepartmentService`, typed exceptions, `ActivityLogger`, expanded people/department indexes, real `StudentForm`/`FacultyForm`/`DepartmentForm` modules with membership view and 48 tests | `dotnet build` → 0 warnings, 0 errors; 234/234 tests pass (`net8.0` core harness) | Run `dotnet test` on Windows once; WinForms interactive automation under Wine limited; student/faculty status lives in `users.csv` |
-| | 8 — Reservations | ⬜ | | | |
+| 2026-12-23 | 8 — Facilities & reservations | ✅ | Implemented `FacilityService`, `ReservationService` (FCFS queue, revalidated promotion, Admin override, safe stack undo), facility/reservation indexes, batched `ActivityLogger`, real `FacilityForm`/`ReservationForm` modules and 38 tests | `dotnet build` → 0 warnings, 0 errors; 272/272 tests pass (`net8.0` core harness); Wine UI preview checks passed | Run `dotnet test` on Windows once; interactive keyboard/mouse smoke test still recommended; reservation undo stack is in memory per service instance |
 | | 9 — Complaints | ⬜ | | | |
 | | 10 — Events | ⬜ | | | |
 | | 11 — Navigation | ⬜ | | | |
@@ -171,6 +171,34 @@ Running record of completed phases. Update at every gate: what was done, files a
   - WinForms mouse/keyboard automation under Wine remained unreliable, so UI checks used direct control clicks and screenshots; a manual Windows smoke test is still required.
 - **Follow-up:** run `dotnet test` and the Phase 7 UI checklist on Windows; Phase 8 implements facilities and reservations inside the same `MainDashboard` content host.
 - **Exit condition:** people/department CRUD, search, sort, membership, duplicate/delete rules, persistence and index synchronization work and are covered by tests; build is clean and all 234 tests pass. ✅
+
+### Phase 8 — Facilities & reservations
+- **Date:** 2026-12-23
+- **Status:** ✅ done
+- **Added:**
+  - `Services/FacilityService.cs` — Admin create/update/activate/deactivate/delete and location choices; all signed-in roles list/search/sort/find facilities; validation for unique case-insensitive name, existing location, positive capacity, explicit/auto IDs; guarded delete blocked while any reservation references the facility; synchronized indexes, CSV save and rollback.
+  - `Services/ReservationService.cs` — authenticated list/search/sort/find/create/cancel/delete-waitlisted/waiting-list/undo; owner-or-Admin visibility and management; validation for future time ranges and active existing facility; overlap rejection against `Confirmed` reservations; optional `Waitlisted` request; Admin-only override with required/logged reason; FCFS promotion on cancellation; safe `CustomStack` undo; synchronized indexes, CSV save and rollback.
+  - `Services/FacilityProfile.cs`, `FacilityLocationOption.cs`, `FacilityRequests.cs` and `Services/ReservationProfile.cs`, `ReservationRequests.cs`, `ReservationResults.cs` — safe read-only view profiles, location choices and request/result DTOs for forms.
+  - `Forms/FacilityForm.cs` and `Forms/ReservationForm.cs` — real Phase 8 modules hosted in the existing `MainDashboard` content host: facility list/search/sort, Admin editor, activate/deactivate/delete confirmation and banner feedback; reservation list/search/sort, booking request form, FCFS waiting-list grid, cancel/delete/undo actions, Admin override controls and role-aware banner messages.
+  - `CampusDataStore` indexes `FacilitiesById`, `FacilitiesByName` (case-insensitive), `FacilityNames` (`CustomBST<string>`) and `ReservationsByStartTime` (`CustomBST<Reservation>` ordered by `StartTime` then `ReservationId`).
+  - `CampusConnect.Tests/FacilityServiceTests.cs` (14) and `ReservationServiceTests.cs` (24) — 38 new cases; `CampusDataStoreTests` extended to assert the new indexes rebuild from seed data.
+  - `docs/screenshots/phase8-*.png` — Wine visual checks of facility, validation, waitlist, undo and Admin override screens.
+- **Changed:**
+  - `Services/ActivityLogger.cs` — `AppendBatch` appends linked activity rows (e.g., cancellation + promotion) with one `activities.csv` save and reverse-order removal on failure; `Append` delegates to it.
+  - `Program.cs`, `Forms/LoginForm.cs`, `Forms/MainDashboard.cs` — construct and inject `FacilityService`/`ReservationService`; Facilities and Reservations navigation opens the real forms and refreshes the dashboard footer after `DataChanged`.
+  - Docs updated: `ROADMAP.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `DSA_GUIDE.md`, `MODULES.md`, `TESTING.md`, `README.md`, `CHANGELOG.md`, `docs/SETUP.md`, `docs/SEED_DATA.md`, `docs/DECISIONS.md` (ADR-017) and this log.
+- **Verification:** `dotnet build CampusConnect.sln` → 0 warnings, 0 errors. Full suite → 272 passed, 0 failed (234 previous + 38 new) through the `/tmp/opencode/CoreVerify` `net8.0` harness. A published `win-x64` preview host under Wine ran end-to-end UI checks: Admin navigation (Facilities/Reservations forms), facility add with generated ID, duplicate-name validation banner, deactivate toggle, student role-filtered navigation and own reservation rows, free-slot booking, conflict rejection, waitlist creation, safe undo back to `Waitlisted`, Admin override requiring a reason and saving a logged override, plus screenshots. `dotnet test` still needs a final run on Windows because the test project targets `net8.0-windows`.
+- **Implementation notes:**
+  - Facility name matching is case-insensitive through `FacilitiesByName`; `FacilityNames` supplies ordered name views. Facility deletion is blocked by any referencing reservation regardless of status, so history stays intact via deactivation.
+  - Overlap uses half-open intervals: `newStart < existingEnd && newEnd > existingStart`; `end == start` back-to-back bookings are allowed. Only `Confirmed` reservations block a facility.
+  - The FCFS waiting queue is a derived view built on demand for one facility from `Waitlisted` reservations sorted by `(CreatedAt, ReservationId)` and loaded into a `CustomQueue<Reservation>`. Promotion dequeues until the earliest eligible request passes revalidation: future valid slot, active existing facility and no new overlap.
+  - Cancelling a `Confirmed` reservation can modify two records (cancelled + promoted) and logs both audit rows in one batch; storage failure restores both statuses, indexes and CSV.
+  - Admin override requires `AllowAdminOverride`, Admin role and a non-blank reason, logs `ReservationOverride`, and cannot bypass missing/inactive facilities or invalid/past time ranges.
+  - Undo is stack-based and only pushed for safe operations: cancellation with no promotion (including a `Waitlisted` request) and deletion of a `Waitlisted` request. Undo revalidates conflicts, future start and active facility; the stack is in-memory per `ReservationService` instance and LIFO (not persisted across restart). Cancel-with-promotion is intentionally not undoable to avoid demoting the promoted request.
+  - `ReservationForm` accepts `yyyy-MM-dd HH:mm` text fields parsed with `InvariantCulture`; compact grids use tooltips for full values and messages.
+  - WinForms interactive automation under Wine remained limited; forms are verified through the published preview checks/screenshots and a manual Windows smoke test is still recommended.
+- **Follow-up:** run `dotnet test` and the Phase 8 UI checklist on Windows; Phase 9 implements complaints and maintenance modules inside the same `MainDashboard` content host.
+- **Exit condition:** conflict rejection, FCFS waitlist order, eligible promotion, Admin override logging, safe undo, persistence, index sync and role authorization are covered by tests; build is clean and all 272 tests pass. ✅
 
 ```md
 ### Phase N — Name
