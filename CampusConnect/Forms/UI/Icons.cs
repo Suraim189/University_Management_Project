@@ -23,6 +23,8 @@ public enum IconKind
     Refresh,
     Close,
     Minimize,
+    Maximize,
+    Restore,
     Eye,
     EyeOff,
     ArrowRight,
@@ -164,6 +166,15 @@ public static class Icons
 
             case IconKind.Minimize:
                 graphics.DrawLine(pen, 5F, 17F, 19F, 17F);
+                break;
+
+            case IconKind.Maximize:
+                graphics.DrawRectangle(pen, 5.5F, 5.5F, 13F, 13F);
+                break;
+
+            case IconKind.Restore:
+                graphics.DrawRectangle(pen, 7.5F, 5.5F, 11F, 11F);
+                graphics.DrawRectangle(pen, 5.5F, 8.5F, 11F, 10F);
                 break;
 
             case IconKind.Eye:

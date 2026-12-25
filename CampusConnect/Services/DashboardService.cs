@@ -5,9 +5,10 @@ using CampusConnect.Models;
 namespace CampusConnect.Services;
 
 /// <summary>
-/// Read-only dashboard queries. Every signed-in role may read the campus
-/// counts and the recent activity list, so the service only requires an
-/// authenticated session. It never changes a record or an index.
+/// Read-only dashboard queries. Every signed-in role may read campus counts.
+/// Recent activity hides detailed complaint entries from non-Admin roles because
+/// those descriptions can contain assignment details and resolution notes.
+/// The service never changes a record or an index.
 /// </summary>
 public sealed class DashboardService
 {
@@ -130,10 +131,11 @@ public sealed class DashboardService
     }
 
     /// <summary>
-    /// Returns up to <paramref name="limit"/> newest activity entries. The
-    /// array copy is sorted with the project's own merge sort and comparer
-    /// (no LINQ, List.Sort or Array.Sort).
-    /// Complexity: O(n log n) for n stored activity rows, plus O(limit) copy.
+    /// Returns up to <paramref name="limit"/> newest activity entries visible to
+    /// the caller. Detailed complaint activities are Admin-only because their
+    /// descriptions may contain assignment data and free-form resolution notes.
+    /// The array copy is sorted with the project's own merge sort and comparer.
+    /// Complexity: O(n log n) for n stored activity rows, plus O(n) filtering.
     /// </summary>
     public Activity[] GetRecentActivity(LoginSession? session, int limit)
     {
@@ -149,15 +151,45 @@ public sealed class DashboardService
         Activity[] activities = _store.Activities.ToArray();
         SortAlgorithms.MergeSort(activities, new NewestActivityFirstComparer());
 
-        int count = Math.Min(limit, activities.Length);
+        Activity[] visible = new Activity[Math.Min(limit, activities.Length)];
+        int count = 0;
+
+        for (int i = 0; i < activities.Length && count < limit; i++)
+        {
+            if (!CanViewActivity(session!, activities[i]))
+            {
+                continue;
+            }
+
+            visible[count] = activities[i];
+            count++;
+        }
+
+        if (count == visible.Length)
+        {
+            return visible;
+        }
+
         Activity[] result = new Activity[count];
 
         for (int i = 0; i < count; i++)
         {
-            result[i] = activities[i];
+            result[i] = visible[i];
         }
 
         return result;
+    }
+
+    private static bool CanViewActivity(LoginSession session, Activity activity)
+    {
+        if (session.Role == Role.Admin)
+        {
+            return true;
+        }
+
+        return !activity.ActionType.StartsWith(
+            "Complaint",
+            StringComparison.Ordinal);
     }
 
     /// <summary>

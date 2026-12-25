@@ -10,8 +10,9 @@ Instructions for AI coding assistants (and humans acting as one) working on Camp
 - **Phase 6 is implemented:** `Forms/UI/` custom design system, redesigned `LoginForm`, role-aware `MainDashboard` shell, `DashboardService`/`DashboardSummary`, `DashboardHomeView`, `ModulePlaceholderView` and 11 more tests. Temporary `SessionForm` was removed.
 - **Phase 7 is implemented:** `StudentService`, `FacultyService`, `DepartmentService`, typed duplicate/conflict/not-found exceptions, `ActivityLogger`, expanded people/department indexes in `CampusDataStore`, real `StudentForm`/`FacultyForm`/`DepartmentForm` (including department membership views) wired into `MainDashboard`, and 48 more tests (234 total).
 - **Phase 8 is implemented:** `FacilityService` and `ReservationService` (Facility CRUD, FCFS waiting queue and promotion with revalidation, Admin conflict override with logged reason, safe stack-based undo, reservation start-time views), expanded facility/reservation indexes in `CampusDataStore`, batched `ActivityLogger`, real `FacilityForm`/`ReservationForm` wired into `MainDashboard`, and 38 more tests (272 total).
-- `dotnet build` succeeds. `dotnet test` must run on Windows (the test project targets `net8.0-windows`).
-- Implementation continues at **Phase 9 (complaints & maintenance)** in [ROADMAP.md](ROADMAP.md).
+- **Phase 9 is implemented and awaiting gate sign-off:** `ComplaintService`, complaint DTOs, role-aware `ComplaintForm`, Student submission/tracking, Faculty assigned-work processing, Admin priority/assignment/lifecycle controls, deterministic custom max-heap triage, persistence rollback and activity logging are wired into `MainDashboard`. The Windows build is clean and all 272 existing tests pass; a manual UI smoke test and dedicated Phase 9 service tests remain.
+- `dotnet build` and native Windows `dotnet test` succeed (272/272).
+- Complete the **Phase 9 gate review** in [ROADMAP.md](ROADMAP.md), then continue with Phase 10 (events & registrations).
 - Do not invent existing files or commands. If a dependency file is missing, ask for it or generate it explicitly as part of the requested task.
 
 ## Source of truth

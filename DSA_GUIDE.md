@@ -175,7 +175,8 @@ public sealed class CustomMinHeap<T>
 ```
 
 - Array-backed, comparison-based.
-- For complaints, the comparison key is `(Priority, CreatedAt, SequenceNo)`. Higher priority wins; equal priority uses earlier timestamp, then lower sequence — this is the **stable tie-break rule**.
+- `ComplaintService` uses `CustomMaxHeap<Complaint>` for unassigned `Open` complaints. Higher `Priority` wins; equal priorities use earlier `CreatedAt`, then ascending ordinal `ComplaintId` as the deterministic stable tie-break.
+- The service rebuilds this derived heap after every priority, status or assignment mutation. `ToArray()` is heap-array order, so the Admin triage view drains a temporary heap to produce a fully ordered result.
 - Dijkstra may reuse `CustomMinHeap<T>` rather than reimplementing a priority queue.
 
 ### `CustomGraph<TVertex>`
@@ -250,7 +251,7 @@ public sealed class PrimResult<TVertex>
 
 ### Heaps
 - Rebuild or update entries after priority/status changes; do not process stale heap entries.
-- Complaints: only eligible statuses (e.g., `Open`, `Assigned`, `InProgress`) enter the heap.
+- Complaints: only unassigned `Open` records enter the Phase 9 triage heap; assignment removes an item by rebuilding the heap.
 - Ranking: max heap by score, tie-break by earlier registration time or student ID.
 
 ### Graph

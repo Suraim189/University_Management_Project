@@ -19,7 +19,7 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 | 6 | Dashboard & navigation shell | ✅ | Zain Ali | Role-aware shell works |
 | 7 | Students, faculty & departments | ✅ | M. Umair | CRUD + indexes synced |
 | 8 | Facilities & reservations | ✅ | Suraim | Conflict + queue promotion |
-| 9 | Complaints & maintenance | ⬜ | Suraim | Priority + tie-break correct |
+| 9 | Complaints & maintenance | 🟨 | Suraim | Implemented; manual UI/team sign-off pending |
 | 10 | Events & registrations | ⬜ | Suraim | Capacity + waitlist |
 | 11 | Campus graph & navigation | ⬜ | Zain Ali | Dijkstra/DFS/Prim pass |
 | 12 | Undo, redo & activity history | ⬜ | TBD | Reversible ops restored |
@@ -137,12 +137,13 @@ Status legend: `⬜` not started · `🟨` in progress · `✅` done · `⛔` bl
 **Exit:** conflicts rejected; queue order correct; promotion works; persists.
 
 ### Phase 9 — Complaints & maintenance
+**Status:** 🟨 Implemented (2026-12-24) — role-scoped `ComplaintService`, one role-aware `ComplaintForm`, deterministic max-heap triage, active-Faculty assignment, lifecycle/activity persistence and dashboard wiring; clean build and 272/272 existing tests pass. Manual Windows UI smoke test and team sign-off remain.
 **Goal:** priority-driven complaint processing.
 
-- `ComplaintForm` submission and tracking.
-- `ComplaintAdminForm` view/assign/prioritize/resolve.
-- Max heap with documented stable tie-break; refresh on status/priority change.
-- Hash lookup, linked-list history, activity log.
+- `ComplaintForm` role-aware submission, tracking, assignment and lifecycle controls.
+- Student submits/tracks own complaints; Faculty processes assigned complaints; Admin triages, assigns active Faculty, reprioritizes and closes.
+- Max heap ordered by priority descending, then `CreatedAt` ascending, then `ComplaintId` ascending; rebuild on every relevant mutation.
+- Hash lookup, authoritative linked-list records and persisted activity log.
 
 **Deliverable:** complaint modules.
 **Exit:** highest-priority eligible complaint is selected; state stays consistent.

@@ -4,7 +4,7 @@
 
 CampusConnect is a desktop application that brings university services into one interconnected system: people and departments, facilities and reservations, complaints, events, campus navigation, reports, and a DSA demonstration lab. The point is not to build isolated algorithm demos — every required data structure is used in a real workflow.
 
-> **Current state:** Phases 1–8 complete. The solution skeleton, all entity models/enums, validation helper, full custom DSA library, text file storage, login/authentication with service-level role checks, the role-aware dashboard/navigation shell, the students/faculty/departments modules and the facilities/reservations modules are implemented and build cleanly with 272 passing tests. Phase 9 (complaints & maintenance) is next. See [ROADMAP.md](ROADMAP.md).
+> **Current state:** Phases 1–8 are complete. Phase 9 (complaints & maintenance) is implemented and builds cleanly: Student submission/tracking, Faculty assignment processing, Admin triage, deterministic custom max-heap priority, persistence rollback and activity logging are wired into the dashboard. The native Windows solution build succeeds and all 272 existing tests pass. Phase 9 still needs a manual UI smoke test and team sign-off before Phase 10 starts. See [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -49,7 +49,7 @@ Facilities and reservations open real modules with waiting-list and override fee
 - **Authentication & roles** — Admin, Faculty and Student sign-in; logout returns to login and clears the session.
 - **People management (Phase 7)** — students, faculty and departments with add, edit, delete/deactivate, search, sort and department membership views; indexes stay synchronized and every change persists to the `.txt` data files.
 - **Facilities & reservations (Phase 8)** — Admin facility CRUD with unique names, capacity/location validation and activate/deactivate; booking requests with overlap rejection, FCFS waiting queue, promotion on cancellation, Admin override with a logged reason and safe undo.
-- **Complaints & maintenance** — priority processing with a max heap, assignment and lifecycle tracking.
+- **Complaints & maintenance (Phase 9)** — Students submit Medium-priority complaints and track their own records; Faculty process only assigned work; Admin reprioritizes, assigns active Faculty and processes a deterministic custom max-heap ordered by priority, creation time and complaint ID.
 - **Events & registrations** — capacity limits, waiting lists, score rankings.
 - **Campus navigation** — weighted graph, DFS reachability, Dijkstra shortest path, Prim minimum spanning tree.
 - **Undo / redo & activity history** — custom stacks and a persisted activity log.
@@ -129,7 +129,7 @@ dotnet test
 dotnet run --project CampusConnect
 ```
 
-`dotnet test` must run on Windows (the test project targets `net8.0-windows`). The current build opens `LoginForm`; successful sign-in opens `MainDashboard` with role-filtered navigation, live counts and recent activity. Students, Faculty and Departments open the real people-management modules; Facilities and Reservations open the Phase 8 facility and booking modules. Admin manages records and may override conflicts with a reason; Faculty and Students get read-only people directories and their own reservation rows. Signing out clears the session and returns to `LoginForm`. Modules scheduled for Phases 9–13 still open honest placeholders naming their phase and planned capabilities.
+`dotnet test` must run on Windows (the test project targets `net8.0-windows`). The current build opens `LoginForm`; successful sign-in opens `MainDashboard` with role-filtered navigation, live counts and recent activity. Students, Faculty and Departments open the real people-management modules; Facilities, Reservations and Complaints open their implemented modules. Students submit and track their own complaints, Faculty process assigned complaints, and Admin manages the priority queue and lifecycle. Signing out clears the session and returns to `LoginForm`. Modules scheduled for Phases 10–13 still open honest placeholders naming their phase and planned capabilities.
 
 See [docs/SETUP.md](docs/SETUP.md) for full instructions and troubleshooting.
 

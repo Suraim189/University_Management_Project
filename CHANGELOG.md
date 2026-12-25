@@ -4,11 +4,25 @@ All notable changes to CampusConnect are documented here. Format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+- Phase 9 complaint workflow: `ComplaintService`, display/request/assignee DTOs and one role-aware `ComplaintForm` for Student submission/tracking, Faculty assigned-work processing and Admin triage.
+- Deterministic `CustomMaxHeap<Complaint>` triage for unassigned `Open` complaints, ordered by priority descending, creation time ascending and complaint ID ascending.
+- Complaint assignment to active Faculty, lifecycle validation (`Open → Assigned → InProgress → Resolved → Closed`), resolution-note activity logging and best-effort storage rollback.
+
 ### Changed
+- Wired one shared `ComplaintService` through `Program` → `LoginForm` → `MainDashboard`; Complaints now opens the real Phase 9 form instead of a placeholder.
+- Non-Admin dashboard feeds hide detailed complaint activities because resolution descriptions can contain private free-form notes.
 - Switched all 12 persistent data files under `CampusConnect/Data/` to the `.txt` extension; files still contain UTF-8 comma-separated rows with RFC 4180-style quoting/escaping. Updated all repositories, startup loading, UI status labels, test fixtures, seed data and documentation to use `.txt`.
 
+### Fixed
+- Login screen now has keyboard-accessible minimize, maximize/restore and close controls, title-surface double-click maximize/restore, taskbar-safe multi-monitor maximization, DPI-scaled caption icons and a centralized responsive layout that prevents username/password/banner/button overlap. Compact mode hides nonessential brand/demo content and constrains the normal window to the current monitor working area.
+
+### Verification
+- `dotnet build CampusConnect.sln` succeeds with 0 warnings and 0 errors.
+- Native Windows `dotnet test CampusConnect.sln --no-build` passes all 272 existing tests. Dedicated Phase 9 service tests and manual UI smoke testing remain at the phase gate.
+
 ### Planned
-- Phase 9: complaints and maintenance modules.
+- Complete the Phase 9 manual UI/team sign-off gate.
 - Phases 10–16: events, navigation, undo/redo, reports/DSA Lab, integration, testing and demo.
 
 ## [0.8.0] — 2026-12-23

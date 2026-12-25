@@ -28,6 +28,7 @@ partial class LoginForm
     // Right sign-in panel.
     private Panel? _formPanel;
     private IconButton? _minimizeButton;
+    private IconButton? _maximizeButton;
     private IconButton? _closeButton;
     private Label? _welcomeLabel;
     private Label? _welcomeSubtitleLabel;
@@ -74,6 +75,7 @@ partial class LoginForm
         _brandFooterLabel = new Label();
         _formPanel = new Panel();
         _minimizeButton = new IconButton();
+        _maximizeButton = new IconButton();
         _closeButton = new IconButton();
         _welcomeLabel = new Label();
         _welcomeSubtitleLabel = new Label();
@@ -215,12 +217,22 @@ partial class LoginForm
         _minimizeButton.HoverColor = Theme.Canvas;
         _minimizeButton.Icon = IconKind.Minimize;
         _minimizeButton.IconColor = Theme.TextSecondary;
-        _minimizeButton.Location = new Point(558, 16);
+        _minimizeButton.Location = new Point(518, 16);
         _minimizeButton.Name = "_minimizeButton";
         _minimizeButton.Size = new Size(36, 36);
         _minimizeButton.TabIndex = 20;
-        _minimizeButton.TabStop = false;
+        _minimizeButton.TabStop = true;
         _minimizeButton.Click += MinimizeButton_Click;
+
+        _maximizeButton.HoverColor = Theme.Canvas;
+        _maximizeButton.Icon = IconKind.Maximize;
+        _maximizeButton.IconColor = Theme.TextSecondary;
+        _maximizeButton.Location = new Point(558, 16);
+        _maximizeButton.Name = "_maximizeButton";
+        _maximizeButton.Size = new Size(36, 36);
+        _maximizeButton.TabIndex = 21;
+        _maximizeButton.TabStop = true;
+        _maximizeButton.Click += MaximizeButton_Click;
 
         _closeButton.HoverColor = Color.FromArgb(253, 232, 232);
         _closeButton.PressedColor = Color.FromArgb(248, 214, 214);
@@ -229,8 +241,8 @@ partial class LoginForm
         _closeButton.Location = new Point(598, 16);
         _closeButton.Name = "_closeButton";
         _closeButton.Size = new Size(36, 36);
-        _closeButton.TabIndex = 21;
-        _closeButton.TabStop = false;
+        _closeButton.TabIndex = 22;
+        _closeButton.TabStop = true;
         _closeButton.Click += CloseButton_Click;
 
         _welcomeLabel.AutoSize = true;
@@ -392,6 +404,7 @@ partial class LoginForm
         _statusLabel.Text = "Data loaded. Use a campus account to sign in.";
 
         _formPanel.Controls.Add(_minimizeButton);
+        _formPanel.Controls.Add(_maximizeButton);
         _formPanel.Controls.Add(_closeButton);
         _formPanel.Controls.Add(_welcomeLabel);
         _formPanel.Controls.Add(_welcomeSubtitleLabel);
@@ -420,8 +433,8 @@ partial class LoginForm
         Controls.Add(_formPanel);
         Controls.Add(_brandPanel);
         FormBorderStyle = FormBorderStyle.None;
-        MaximizeBox = false;
-        MinimizeBox = false;
+        MaximizeBox = true;
+        MinimizeBox = true;
         Name = "LoginForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "CampusConnect — Sign in";

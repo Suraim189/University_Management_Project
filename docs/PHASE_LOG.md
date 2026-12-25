@@ -16,7 +16,7 @@ Running record of completed phases. Update at every gate: what was done, files a
 | 2026-12-23 | 7 — Students, faculty & departments | ✅ | Implemented `StudentService`, `FacultyService`, `DepartmentService`, typed exceptions, `ActivityLogger`, expanded people/department indexes, real `StudentForm`/`FacultyForm`/`DepartmentForm` modules with membership view and 48 tests | `dotnet build` → 0 warnings, 0 errors; 234/234 tests pass (`net8.0` core harness) | Run `dotnet test` on Windows once; WinForms interactive automation under Wine limited; student/faculty status lives in `users.txt` |
 | 2026-12-23 | 8 — Facilities & reservations | ✅ | Implemented `FacilityService`, `ReservationService` (FCFS queue, revalidated promotion, Admin override, safe stack undo), facility/reservation indexes, batched `ActivityLogger`, real `FacilityForm`/`ReservationForm` modules and 38 tests | `dotnet build` → 0 warnings, 0 errors; 272/272 tests pass (`net8.0` core harness); Wine UI preview checks passed | Run `dotnet test` on Windows once; interactive keyboard/mouse smoke test still recommended; reservation undo stack is in memory per service instance |
 | 2026-12-24 | Storage maintenance — `.txt` data files | ✅ | Switched all 12 data files to `.txt`; updated repositories, UI labels, tests, seed data and docs while keeping RFC 4180-safe comma-separated contents | `dotnet build` → 0 warnings, 0 errors; 272/272 tests pass (`net8.0` core harness) | Run `dotnet test` on Windows once |
-| | 9 — Complaints | ⬜ | | | |
+| 2026-12-24 | 9 — Complaints | 🟨 | Implemented role-scoped `ComplaintService`, deterministic max-heap triage, active-Faculty assignment/lifecycle rules, one role-aware `ComplaintForm`, activity privacy filter and dashboard wiring | `dotnet build` → 0 warnings, 0 errors; native Windows `dotnet test` → 272/272 existing tests pass | Dedicated Phase 9 service tests and manual Windows UI/team sign-off remain |
 | | 10 — Events | ⬜ | | | |
 | | 11 — Navigation | ⬜ | | | |
 | | 12 — Undo/Activity | ⬜ | | | |
@@ -251,3 +251,19 @@ Running record of completed phases. Update at every gate: what was done, files a
 - [ ] Docs updated (`ROADMAP.md`, affected `.md`).
 - [ ] Team review completed.
 - [ ] `main` merged and tagged (if a milestone).
+
+### Phase 9 — Complaints & maintenance (implementation complete; gate pending)
+- **Date:** 2026-12-24
+- **Status:** 🟨 implemented; manual Windows UI smoke test and team sign-off pending.
+- **Added:**
+  - `Services/ComplaintService.cs` — role-scoped list/find operations, Student submission, Admin priority and active-Faculty assignment, Faculty/Admin progression, Admin close, deterministic custom max-heap triage, activity logging and storage rollback.
+  - `Services/ComplaintProfile.cs`, `ComplaintRequests.cs`, `ComplaintAssigneeOption.cs` — safe display and input DTOs.
+  - `Forms/ComplaintForm.cs` — one role-aware semester-sized screen: Student submission/tracking, Faculty assigned work, and Admin priority queue/lifecycle controls.
+- **Changed:**
+  - `Program.cs`, `Forms/LoginForm.cs`, `Forms/MainDashboard.cs` construct and inject one shared `ComplaintService`; Complaints now opens the real form instead of a placeholder.
+  - `DashboardService.GetRecentActivity` hides detailed `Complaint*` activity descriptions from non-Admin roles because resolution notes are free-form and direct complaint access is role-scoped.
+  - Architecture, module, DSA, testing, roadmap, README, changelog and AI handover documentation now describe the agreed Phase 9 semester scope.
+- **Rules:** Student submissions are always `Medium`, `Open` and unassigned. Only unassigned `Open` complaints enter the max heap. Extraction order is priority descending, `CreatedAt` ascending, then ordinal `ComplaintId` ascending. Assignment persists an active Faculty account's `UserId`; legacy `FacultyId` values remain readable. Start/resolve requires an active resolvable Faculty assignee. Resolution notes are persisted in the `ComplaintResolved` activity description without changing the complaint schema.
+- **Verification:** `dotnet build CampusConnect.sln` succeeded with 0 warnings and 0 errors. Native Windows `dotnet test CampusConnect.sln --no-build` passed 272/272 existing tests. `git diff --check` passed. A behavioral review found and prompted fixes for activity disclosure, cross-selection resolution drafts and invalid persisted assignees.
+- **Known limitations:** no dedicated Phase 9 automated service tests were added in this implementation; the custom WinForms screen still needs a manual Admin/Faculty/Student click-through on Windows. General complaint undo/redo remains explicitly deferred to Phase 12.
+- **Gate:** after manual UI/team review, mark Phase 9 ✅ and begin the simplified Phase 10 event module.

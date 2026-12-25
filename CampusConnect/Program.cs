@@ -46,6 +46,7 @@ internal static class Program
         DepartmentService departmentService = new DepartmentService(store, authorizationService);
         FacilityService facilityService = new FacilityService(store, authorizationService);
         ReservationService reservationService = new ReservationService(store, authorizationService);
+        ComplaintService complaintService = new ComplaintService(store, authorizationService);
         LoginForm loginForm = new LoginForm(
             authenticationService,
             dashboardService,
@@ -53,7 +54,8 @@ internal static class Program
             facultyService,
             departmentService,
             facilityService,
-            reservationService);
+            reservationService,
+            complaintService);
         loginForm.ShowStartupStatus(loadError, store.Warnings);
 
         Application.Run(loginForm);

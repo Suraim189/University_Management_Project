@@ -25,9 +25,14 @@ public partial class LoginForm : Form
     private const string DemoStudentUsername = "student1";
     private const string DemoStudentPassword = "Student@123";
 
-    // Window dragging constants for the borderless form.
+    // Window dragging and DPI-layout constants for the borderless form.
     private const int WmNcLButtonDown = 0x00A1;
+    private const int WmGetMinMaxInfo = 0x0024;
     private const int HtCaption = 0x0002;
+    private const int DesignDpi = 96;
+    private const int BrandPanelWidth = 430;
+    private const int SplitLayoutMinimumWidth = 960;
+    private const int SplitLayoutMinimumHeight = 620;
 
     private readonly AuthenticationService _authenticationService;
     private readonly DashboardService _dashboardService;
@@ -36,7 +41,26 @@ public partial class LoginForm : Form
     private readonly DepartmentService _departmentService;
     private readonly FacilityService _facilityService;
     private readonly ReservationService _reservationService;
+    private readonly ComplaintService _complaintService;
     private MainDashboard? _mainDashboard;
+    private bool _isFittingWindow;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MinMaxInfo
+    {
+        public NativePoint Reserved;
+        public NativePoint MaxSize;
+        public NativePoint MaxPosition;
+        public NativePoint MinTrackSize;
+        public NativePoint MaxTrackSize;
+    }
 
     public LoginForm(
         AuthenticationService authenticationService,
@@ -45,7 +69,8 @@ public partial class LoginForm : Form
         FacultyService facultyService,
         DepartmentService departmentService,
         FacilityService facilityService,
-        ReservationService reservationService)
+        ReservationService reservationService,
+        ComplaintService complaintService)
     {
         if (authenticationService is null)
         {
@@ -82,6 +107,11 @@ public partial class LoginForm : Form
             throw new ArgumentNullException(nameof(reservationService));
         }
 
+        if (complaintService is null)
+        {
+            throw new ArgumentNullException(nameof(complaintService));
+        }
+
         _authenticationService = authenticationService;
         _dashboardService = dashboardService;
         _studentService = studentService;
@@ -89,9 +119,12 @@ public partial class LoginForm : Form
         _departmentService = departmentService;
         _facilityService = facilityService;
         _reservationService = reservationService;
+        _complaintService = complaintService;
         InitializeComponent();
+        ConfigureWindowAccessibility();
         UpdatePasswordToggle();
-        UpdateLoginRowPosition();
+        LayoutLoginScreen();
+        UpdateWindowStateUi();
     }
 
     /// <summary>
@@ -128,13 +161,30 @@ public partial class LoginForm : Form
     {
         base.OnResize(e);
 
-        // The borderless form is clipped to rounded corners after every resize.
-        Theme.ApplyRoundedRegion(this, Theme.RadiusLarge);
+        if (Visible && WindowState == FormWindowState.Normal)
+        {
+            FitNormalWindowToWorkingArea();
+        }
+
+        LayoutLoginScreen();
+        UpdateWindowStateUi();
+        ApplyWindowRegion();
+    }
+
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        FitNormalWindowToWorkingArea();
+        LayoutLoginScreen();
+        ApplyWindowRegion();
     }
 
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        FitNormalWindowToWorkingArea();
+        LayoutLoginScreen();
+        ApplyWindowRegion();
         _usernameTextBox!.InnerTextBox.Focus();
     }
 
@@ -148,6 +198,32 @@ public partial class LoginForm : Form
             parameters.ClassStyle |= CsDropShadow;
             return parameters;
         }
+    }
+
+    protected override void WndProc(ref Message message)
+    {
+        base.WndProc(ref message);
+
+        if (message.Msg != WmGetMinMaxInfo || message.LParam == IntPtr.Zero)
+        {
+            return;
+        }
+
+        // Windows requests these values whenever monitor/taskbar geometry can
+        // affect maximization. Recomputing here avoids stale bounds after a
+        // monitor move or a taskbar-position change.
+        Screen screen = Screen.FromHandle(message.HWnd);
+        Rectangle workingArea = screen.WorkingArea;
+        Rectangle monitorArea = screen.Bounds;
+        MinMaxInfo information = Marshal.PtrToStructure<MinMaxInfo>(
+            message.LParam);
+        information.MaxPosition.X = Math.Abs(
+            workingArea.Left - monitorArea.Left);
+        information.MaxPosition.Y = Math.Abs(
+            workingArea.Top - monitorArea.Top);
+        information.MaxSize.X = workingArea.Width;
+        information.MaxSize.Y = workingArea.Height;
+        Marshal.StructureToPtr(information, message.LParam, false);
     }
 
     [DllImport("user32.dll")]
@@ -171,6 +247,19 @@ public partial class LoginForm : Form
     private void MinimizeButton_Click(object? sender, EventArgs e)
     {
         WindowState = FormWindowState.Minimized;
+    }
+
+    private void MaximizeButton_Click(object? sender, EventArgs e)
+    {
+        ToggleMaximizeRestore();
+    }
+
+    private void TitleSurface_MouseDoubleClick(object? sender, MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left)
+        {
+            ToggleMaximizeRestore();
+        }
     }
 
     private void CloseButton_Click(object? sender, EventArgs e)
@@ -298,6 +387,7 @@ public partial class LoginForm : Form
             _departmentService,
             _facilityService,
             _reservationService,
+            _complaintService,
             session);
         _mainDashboard.FormClosed += MainDashboard_FormClosed;
         _mainDashboard.Show();
@@ -343,33 +433,487 @@ public partial class LoginForm : Form
     {
         _messageBanner!.Kind = kind;
         _messageBanner.Message = message;
+        _messageBanner.AccessibleName = "Sign-in message: " + message;
         _messageToolTip!.SetToolTip(_messageBanner, message);
-        UpdateLoginRowPosition();
+        LayoutLoginScreen();
     }
 
     private void HideBanner()
     {
         _messageBanner!.Message = string.Empty;
+        _messageBanner.AccessibleName = "Sign-in message";
         _messageToolTip!.SetToolTip(_messageBanner, string.Empty);
-        UpdateLoginRowPosition();
+        LayoutLoginScreen();
     }
 
     /// <summary>
-    /// Moves the Sign in / Exit row down while the message banner is shown.
-    /// Uses the message text instead of Visible because a child control's
-    /// Visible property is false until the form itself is shown.
+    /// Configures names, tooltips and title-surface behavior that are easier to
+    /// maintain in code than in the generated designer layout.
     /// </summary>
-    private void UpdateLoginRowPosition()
+    private void ConfigureWindowAccessibility()
     {
-        int rowTop = 412;
+        _minimizeButton!.AccessibleName = "Minimize";
+        _maximizeButton!.AccessibleName = "Maximize";
+        _closeButton!.AccessibleName = "Close";
+        _eyeButton!.AccessibleName = "Show or hide password";
+        _showPasswordToggle!.AccessibleName = "Show password";
+        _usernameTextBox!.InnerTextBox.AccessibleName = "Username";
+        _passwordTextBox!.InnerTextBox.AccessibleName = "Password";
+        _messageBanner!.AccessibleName = "Sign-in message";
+        _messageBanner.AccessibleRole = AccessibleRole.Alert;
 
-        if (_messageBanner!.Message.Length > 0)
+        _messageToolTip!.SetToolTip(_minimizeButton, "Minimize");
+        _messageToolTip.SetToolTip(_maximizeButton, "Maximize");
+        _messageToolTip.SetToolTip(_closeButton, "Close");
+        _messageToolTip.SetToolTip(_eyeButton, "Show or hide password");
+
+        _brandPanel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _brandTitleLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _brandTaglineLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _heroLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _heroDescriptionLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _featureOneLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _featureTwoLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _featureThreeLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _brandFooterLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _formPanel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _welcomeLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+        _welcomeSubtitleLabel!.MouseDoubleClick += TitleSurface_MouseDoubleClick;
+    }
+
+    private void ToggleMaximizeRestore()
+    {
+        if (WindowState == FormWindowState.Maximized)
         {
-            rowTop = _messageBanner.Bottom + 14;
+            WindowState = FormWindowState.Normal;
+            FitNormalWindowToWorkingArea();
+            return;
         }
 
-        _loginButton!.Location = new Point(_loginButton.Left, rowTop);
-        _exitButton!.Location = new Point(_exitButton.Left, rowTop);
+        // WndProc supplies the current monitor's working area through
+        // WM_GETMINMAXINFO, so the taskbar remains visible on every monitor.
+        WindowState = FormWindowState.Maximized;
+    }
+
+    private void FitNormalWindowToWorkingArea()
+    {
+        if (_isFittingWindow || WindowState != FormWindowState.Normal)
+        {
+            return;
+        }
+
+        Rectangle workingArea = Screen.FromControl(this).WorkingArea;
+        int margin = ScaleLogical(4);
+        int maximumWidth = Math.Max(1, workingArea.Width - (margin * 2));
+        int maximumHeight = Math.Max(1, workingArea.Height - (margin * 2));
+        int targetWidth = Math.Min(Width, maximumWidth);
+        int targetHeight = Math.Min(Height, maximumHeight);
+        int targetLeft = Left;
+        int targetTop = Top;
+
+        if (targetWidth != Width || targetHeight != Height)
+        {
+            targetLeft = workingArea.Left
+                + ((workingArea.Width - targetWidth) / 2);
+            targetTop = workingArea.Top
+                + ((workingArea.Height - targetHeight) / 2);
+        }
+        else
+        {
+            int latestLeft = workingArea.Right - targetWidth;
+            int latestTop = workingArea.Bottom - targetHeight;
+            targetLeft = Math.Max(workingArea.Left, Math.Min(Left, latestLeft));
+            targetTop = Math.Max(workingArea.Top, Math.Min(Top, latestTop));
+        }
+
+        if (targetLeft == Left
+            && targetTop == Top
+            && targetWidth == Width
+            && targetHeight == Height)
+        {
+            return;
+        }
+
+        _isFittingWindow = true;
+
+        try
+        {
+            SetBounds(
+                targetLeft,
+                targetTop,
+                targetWidth,
+                targetHeight);
+        }
+        finally
+        {
+            _isFittingWindow = false;
+        }
+    }
+
+    private void UpdateWindowStateUi()
+    {
+        if (_maximizeButton is null || _messageToolTip is null)
+        {
+            return;
+        }
+
+        bool isMaximized = WindowState == FormWindowState.Maximized;
+        string action = isMaximized ? "Restore down" : "Maximize";
+        _maximizeButton.Icon = isMaximized
+            ? IconKind.Restore
+            : IconKind.Maximize;
+        _maximizeButton.AccessibleName = action;
+        _messageToolTip.SetToolTip(_maximizeButton, action);
+    }
+
+    private void ApplyWindowRegion()
+    {
+        if (WindowState == FormWindowState.Maximized)
+        {
+            Region? oldRegion = Region;
+            Region = null;
+            oldRegion?.Dispose();
+            return;
+        }
+
+        if (WindowState == FormWindowState.Normal)
+        {
+            Theme.ApplyRoundedRegion(
+                this,
+                ScaleLogical(Theme.RadiusLarge));
+        }
+    }
+
+    /// <summary>
+    /// Lays out the borderless login screen from DPI-scaled logical values.
+    /// This replaces the old raw y=412 button reset that caused controls to
+    /// overlap after Windows scaled the form to 125% or higher.
+    /// </summary>
+    private void LayoutLoginScreen()
+    {
+        if (_brandPanel is null
+            || _formPanel is null
+            || _minimizeButton is null
+            || _maximizeButton is null
+            || _closeButton is null
+            || ClientSize.Width <= 0
+            || ClientSize.Height <= 0)
+        {
+            return;
+        }
+
+        int logicalWidth = ToLogical(ClientSize.Width);
+        int logicalHeight = ToLogical(ClientSize.Height);
+        bool showBrand = logicalWidth >= SplitLayoutMinimumWidth
+            && logicalHeight >= SplitLayoutMinimumHeight;
+        int brandWidth = showBrand ? ScaleLogical(BrandPanelWidth) : 0;
+
+        SuspendLayout();
+        _brandPanel.SuspendLayout();
+        _formPanel.SuspendLayout();
+
+        try
+        {
+            _brandPanel.Visible = showBrand;
+            _brandPanel.SetBounds(0, 0, brandWidth, ClientSize.Height);
+            _formPanel.SetBounds(
+                brandWidth,
+                0,
+                Math.Max(1, ClientSize.Width - brandWidth),
+                ClientSize.Height);
+
+            if (showBrand)
+            {
+                LayoutBrandPanel();
+            }
+
+            LayoutWindowButtons();
+            LayoutCredentialColumn(logicalHeight);
+        }
+        finally
+        {
+            _formPanel.ResumeLayout(false);
+            _brandPanel.ResumeLayout(false);
+            ResumeLayout(false);
+        }
+    }
+
+    private void LayoutBrandPanel()
+    {
+        if (_brandPanel is null || _brandFooterLabel is null)
+        {
+            return;
+        }
+
+        _brandFooterLabel.Location = new Point(
+            ScaleLogical(48),
+            Math.Max(ScaleLogical(550), _brandPanel.Height - ScaleLogical(56)));
+        _brandPanel.Invalidate();
+    }
+
+    private void LayoutWindowButtons()
+    {
+        int buttonSize = ScaleLogical(36);
+        int gap = ScaleLogical(4);
+        int right = ScaleLogical(16);
+        int top = ScaleLogical(16);
+        int closeX = _formPanel!.ClientSize.Width - right - buttonSize;
+        int maximizeX = closeX - gap - buttonSize;
+        int minimizeX = maximizeX - gap - buttonSize;
+
+        _closeButton!.SetBounds(closeX, top, buttonSize, buttonSize);
+        _maximizeButton!.SetBounds(maximizeX, top, buttonSize, buttonSize);
+        _minimizeButton!.SetBounds(minimizeX, top, buttonSize, buttonSize);
+
+        int iconSize = ScaleLogical(18);
+        _closeButton.IconSize = iconSize;
+        _maximizeButton.IconSize = iconSize;
+        _minimizeButton.IconSize = iconSize;
+    }
+
+    private void LayoutCredentialColumn(int logicalHeight)
+    {
+        int panelLogicalWidth = ToLogical(_formPanel!.ClientSize.Width);
+        int availableLogicalWidth = Math.Max(220, panelLogicalWidth - 48);
+        int columnLogicalWidth = Math.Min(400, availableLogicalWidth);
+        int columnWidth = ScaleLogical(columnLogicalWidth);
+        int left = Math.Max(
+            ScaleLogical(16),
+            (_formPanel.ClientSize.Width - columnWidth) / 2);
+        int labelLeft = left + ScaleLogical(2);
+
+        int welcomeY;
+        int subtitleY;
+        int usernameLabelY;
+        int usernameBoxY;
+        int passwordLabelY;
+        int passwordBoxY;
+        int toggleY;
+        int bannerY;
+        int normalButtonY;
+        int fieldHeight;
+        int bannerHeight;
+        int actionHeight;
+        int bannerGap;
+
+        if (logicalHeight >= 700)
+        {
+            welcomeY = 82;
+            subtitleY = 130;
+            usernameLabelY = 186;
+            usernameBoxY = 208;
+            passwordLabelY = 276;
+            passwordBoxY = 298;
+            toggleY = 364;
+            bannerY = 408;
+            normalButtonY = 412;
+            fieldHeight = 48;
+            bannerHeight = 44;
+            actionHeight = 48;
+            bannerGap = 14;
+        }
+        else if (logicalHeight >= 520)
+        {
+            welcomeY = 50;
+            subtitleY = 94;
+            usernameLabelY = 132;
+            usernameBoxY = 152;
+            passwordLabelY = 214;
+            passwordBoxY = 234;
+            toggleY = 294;
+            bannerY = 330;
+            normalButtonY = 332;
+            fieldHeight = 44;
+            bannerHeight = 42;
+            actionHeight = 44;
+            bannerGap = 10;
+        }
+        else
+        {
+            welcomeY = 8;
+            subtitleY = 46;
+            usernameLabelY = 74;
+            usernameBoxY = 92;
+            passwordLabelY = 140;
+            passwordBoxY = 158;
+            toggleY = 206;
+            bannerY = 236;
+            normalButtonY = 238;
+            fieldHeight = 34;
+            bannerHeight = 36;
+            actionHeight = 36;
+            bannerGap = 10;
+        }
+
+        _welcomeLabel!.Location = new Point(left, ScaleLogical(welcomeY));
+        _welcomeSubtitleLabel!.Location = new Point(
+            labelLeft,
+            ScaleLogical(subtitleY));
+        _usernameLabel!.Location = new Point(
+            labelLeft,
+            ScaleLogical(usernameLabelY));
+        _usernameTextBox!.SetBounds(
+            left,
+            ScaleLogical(usernameBoxY),
+            columnWidth,
+            ScaleLogical(fieldHeight));
+        _passwordLabel!.Location = new Point(
+            labelLeft,
+            ScaleLogical(passwordLabelY));
+        _passwordTextBox!.SetBounds(
+            left,
+            ScaleLogical(passwordBoxY),
+            columnWidth,
+            ScaleLogical(fieldHeight));
+
+        int toggleHeight = ScaleLogical(24);
+        _showPasswordToggle!.SetBounds(
+            left,
+            ScaleLogical(toggleY),
+            ScaleLogical(44),
+            toggleHeight);
+        _showPasswordLabel!.Location = new Point(
+            left + ScaleLogical(52),
+            ScaleLogical(toggleY + 3));
+
+        _messageBanner!.SetBounds(
+            left,
+            ScaleLogical(bannerY),
+            columnWidth,
+            ScaleLogical(bannerHeight));
+
+        bool hasBanner = _messageBanner.Message.Length > 0;
+        int actionY = hasBanner
+            ? bannerY + bannerHeight + bannerGap
+            : normalButtonY;
+        int actionGap = ScaleLogical(12);
+        int exitLogicalWidth = columnLogicalWidth < 330 ? 104 : 120;
+        int exitWidth = ScaleLogical(exitLogicalWidth);
+        int loginWidth = Math.Max(
+            ScaleLogical(120),
+            columnWidth - actionGap - exitWidth);
+
+        _loginButton!.SetBounds(
+            left,
+            ScaleLogical(actionY),
+            loginWidth,
+            ScaleLogical(actionHeight));
+        _exitButton!.SetBounds(
+            left + loginWidth + actionGap,
+            ScaleLogical(actionY),
+            exitWidth,
+            ScaleLogical(actionHeight));
+
+        LayoutPasswordEye(fieldHeight);
+        LayoutDemoAndStatus(
+            left,
+            labelLeft,
+            columnWidth,
+            logicalHeight,
+            actionY + actionHeight);
+    }
+
+    private void LayoutPasswordEye(int fieldLogicalHeight)
+    {
+        int eyeLogicalSize = fieldLogicalHeight < 44 ? 30 : 34;
+        int eyeSize = ScaleLogical(eyeLogicalSize);
+        int eyeRight = ScaleLogical(7);
+        int eyeTop = Math.Max(
+            0,
+            (_passwordTextBox!.Height - eyeSize) / 2);
+
+        _eyeButton!.SetBounds(
+            _passwordTextBox.Width - eyeRight - eyeSize,
+            eyeTop,
+            eyeSize,
+            eyeSize);
+        _passwordTextBox.RightPadding = ScaleLogical(46);
+    }
+
+    private void LayoutDemoAndStatus(
+        int left,
+        int labelLeft,
+        int columnWidth,
+        int logicalHeight,
+        int actionBottom)
+    {
+        bool showDemo = logicalHeight >= 580;
+        int demoButtonsBottom = actionBottom;
+
+        _demoCaptionLabel!.Visible = showDemo;
+        _demoAdminButton!.Visible = showDemo;
+        _demoFacultyButton!.Visible = showDemo;
+        _demoStudentButton!.Visible = showDemo;
+
+        if (showDemo)
+        {
+            int baseCaptionY = logicalHeight >= 700
+                ? logicalHeight - 162
+                : logicalHeight - 150;
+            int captionGap = logicalHeight >= 700 ? 28 : 18;
+            int captionY = Math.Max(baseCaptionY, actionBottom + captionGap);
+            int buttonsY = captionY + 22;
+            int buttonGap = ScaleLogical(14);
+            int buttonWidth = Math.Max(
+                ScaleLogical(72),
+                (columnWidth - (buttonGap * 2)) / 3);
+
+            _demoCaptionLabel.Location = new Point(
+                labelLeft,
+                ScaleLogical(captionY));
+            _demoAdminButton.SetBounds(
+                left,
+                ScaleLogical(buttonsY),
+                buttonWidth,
+                ScaleLogical(36));
+            _demoFacultyButton.SetBounds(
+                left + buttonWidth + buttonGap,
+                ScaleLogical(buttonsY),
+                buttonWidth,
+                ScaleLogical(36));
+            _demoStudentButton.SetBounds(
+                left + ((buttonWidth + buttonGap) * 2),
+                ScaleLogical(buttonsY),
+                buttonWidth,
+                ScaleLogical(36));
+            demoButtonsBottom = buttonsY + 36;
+        }
+
+        int statusY = logicalHeight >= 520
+            ? logicalHeight - 60
+            : logicalHeight - 28;
+        int precedingBottom = Math.Max(actionBottom, demoButtonsBottom);
+        bool showStatus = statusY >= precedingBottom + 10;
+        _statusDotLabel!.Visible = showStatus;
+        _statusLabel!.Visible = showStatus;
+
+        if (!showStatus)
+        {
+            return;
+        }
+
+        _statusDotLabel.SetBounds(
+            left,
+            ScaleLogical(statusY + 6),
+            ScaleLogical(8),
+            ScaleLogical(8));
+        _statusLabel.SetBounds(
+            left + ScaleLogical(17),
+            ScaleLogical(statusY),
+            Math.Max(ScaleLogical(80), columnWidth - ScaleLogical(17)),
+            ScaleLogical(20));
+    }
+
+    private int ScaleLogical(int logicalValue)
+    {
+        int dpi = DeviceDpi > 0 ? DeviceDpi : DesignDpi;
+        return (int)Math.Round(logicalValue * (dpi / (double)DesignDpi));
+    }
+
+    private int ToLogical(int deviceValue)
+    {
+        int dpi = DeviceDpi > 0 ? DeviceDpi : DesignDpi;
+        return (int)Math.Round(deviceValue * (DesignDpi / (double)dpi));
     }
 
     private void StatusDot_Paint(object? sender, PaintEventArgs e)

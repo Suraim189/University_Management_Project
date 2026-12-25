@@ -12,8 +12,8 @@ Each module is a vertical slice: a Form (or user control), a Service, repository
 | Manage facilities | ✅ | — | — |
 | Make/cancel reservations | ✅ | ✅ | ✅ |
 | View all reservations | ✅ | ✅ | own |
-| Submit complaints | ✅ | ✅ | ✅ |
-| Assign/prioritize/resolve complaints | ✅ | assigned only | — |
+| Submit complaints | — | — | ✅ |
+| Assign/prioritize/resolve complaints | ✅ | assigned start/resolve | — |
 | Manage events | ✅ | ✅ | — |
 | Register for events | — | — | ✅ |
 | Campus navigation | ✅ | ✅ | ✅ |
@@ -50,7 +50,7 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 
 ## 2. Dashboard & shell (`MainDashboard`)
 
-**Status:** implemented in Phase 6. Dashboard counts and recent activity come from `DashboardService`. Students, Faculty and Departments open their Phase 7 forms; Facilities and Reservations open their Phase 8 forms; modules scheduled for Phases 9–13 open `ModulePlaceholderView`, which states the phase and planned capabilities without pretending to work.
+**Status:** implemented through Phase 9. Dashboard counts and recent activity come from `DashboardService`. Students, Faculty and Departments open their Phase 7 forms; Facilities and Reservations open their Phase 8 forms; Complaints opens the role-aware Phase 9 form. Modules scheduled for Phases 10–13 open `ModulePlaceholderView`, which states the phase and planned capabilities without pretending to work.
 
 **Purpose:** role-aware home and navigation container.
 
@@ -138,28 +138,34 @@ Final role matrix is confirmed in Phase 5/6 and mirrored in `AuthenticationServi
 
 ## 5. Complaints & Maintenance
 
-**Screens:** `ComplaintForm` (submit/track), `ComplaintAdminForm` (triage).
+**Screen:** one role-aware `ComplaintForm` keeps the semester project compact while `ComplaintService` enforces every role and lifecycle rule.
 
-**Student/Faculty flow**
-- Submit category, description, priority; see own complaint history.
-- Cannot edit after resolution (admin can reopen with a reason).
+**Student flow**
+- Submit category and description; the service creates a `Medium`, `Open`, unassigned complaint using the session user ID.
+- Search, sort and track only complaints submitted by that Student.
+
+**Faculty flow**
+- View only complaints assigned to the current Faculty account.
+- Move assigned work `Assigned → InProgress → Resolved`; resolution requires a note.
 
 **Admin flow**
-- View eligible complaints from a max heap, highest priority first.
-- Assign to staff, move `Open → Assigned → InProgress → Resolved → Closed`.
-- On priority/status change, update or rebuild the heap — never process stale entries.
+- View all complaints and the eligible max-heap triage queue.
+- Change active complaint priority, assign/reassign an active Faculty member, start or resolve work, and move `Resolved → Closed`.
+- Reopening, deleting and unassigning complaints are outside the semester scope.
 
 **Priority rule**
-- Order: `Critical > High > Medium > Low`.
-- Stable tie-break: earlier `CreatedAt`, then lower sequence number.
-- Only `Open`, `Assigned`, `InProgress` complaints are eligible for the processing heap.
+- Only unassigned `Open` complaints enter the max heap.
+- Extraction order is `Critical > High > Medium > Low`; ties use earlier `CreatedAt`, then ascending ordinal `ComplaintId`.
+- Rebuild the derived heap after every priority, status or assignment mutation so it never contains stale entries.
 
 **Rules**
 - Submitted-by is taken from the session, not the form.
-- Resolving requires an assignee and a resolution note (if added to the model, update [DATA_MODEL.md](DATA_MODEL.md)).
-- History is append-only; do not hard-delete complaints.
+- Assignment stores the Faculty account's `UserId`; legacy rows containing `FacultyId` remain readable.
+- Starting/resolving requires a resolvable active Faculty assignee. The resolution note is persisted in the append-only `ComplaintResolved` activity description, not a new model field.
+- Detailed complaint activity is shown only to Admin on the shared dashboard to avoid exposing other users' complaint details.
+- History is append-only; complaints are never hard-deleted.
 
-**DSA:** max heap (priority), linked list (history), hash table (lookup), stack (undo of reversible changes), sort/search.
+**DSA:** max heap (triage), linked list (authoritative records/history), hash table (ID lookup), merge sort/search (role-scoped grids). General undo remains Phase 12.
 
 ---
 

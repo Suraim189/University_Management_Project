@@ -32,6 +32,7 @@ public partial class MainDashboard : Form
     private readonly DepartmentService _departmentService;
     private readonly FacilityService _facilityService;
     private readonly ReservationService _reservationService;
+    private readonly ComplaintService _complaintService;
     private readonly LoginSession _session;
     private ModuleInfo[] _moduleInfos = Array.Empty<ModuleInfo>();
     private Control? _currentView;
@@ -45,6 +46,7 @@ public partial class MainDashboard : Form
         DepartmentService departmentService,
         FacilityService facilityService,
         ReservationService reservationService,
+        ComplaintService complaintService,
         LoginSession session)
     {
         if (authenticationService is null)
@@ -82,6 +84,11 @@ public partial class MainDashboard : Form
             throw new ArgumentNullException(nameof(reservationService));
         }
 
+        if (complaintService is null)
+        {
+            throw new ArgumentNullException(nameof(complaintService));
+        }
+
         if (session is null)
         {
             throw new ArgumentNullException(nameof(session));
@@ -94,6 +101,7 @@ public partial class MainDashboard : Form
         _departmentService = departmentService;
         _facilityService = facilityService;
         _reservationService = reservationService;
+        _complaintService = complaintService;
         _session = session;
 
         InitializeComponent();
@@ -518,6 +526,13 @@ public partial class MainDashboard : Form
                     _session);
                 reservationForm.DataChanged += ModuleView_DataChanged;
                 ShowView(reservationForm);
+                return;
+            case ModuleKey.Complaints:
+                ComplaintForm complaintForm = new ComplaintForm(
+                    _complaintService,
+                    _session);
+                complaintForm.DataChanged += ModuleView_DataChanged;
+                ShowView(complaintForm);
                 return;
         }
 

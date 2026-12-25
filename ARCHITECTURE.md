@@ -216,9 +216,20 @@ Phase 8 implementation (2026-12-23):
 
 Phase 8 mutation transaction: validate and snapshot affected values/statuses/positions, mutate the authoritative linked lists, call `RebuildIndexes()`, save `facilities.txt` or `reservations.txt`, then append/save activity rows. Cancel + promotion changes two records and logs two activity rows through `ActivityLogger.AppendBatch` with one save. On `StorageException` the service restores all changed in-memory records/positions, rebuilds indexes, rewrites the previous .txt file and rethrows. Waitlisted FCFS queues are built on demand in `ReservationService` with `CustomQueue<Reservation>` from `Waitlisted` rows ordered by `(CreatedAt, ReservationId)`; undo actions are held in a per-service `CustomStack<ReservationUndoAction>` (not persisted).
 
+## Phase 9 complaint slice
+
+| Component | Location | Responsibility |
+|---|---|---|
+| `ComplaintService` and DTOs | `Services/` | Role-scoped reads; Student submission; Admin priority/active-Faculty assignment; Faculty/Admin progression; deterministic max-heap triage; validation, persistence and rollback |
+| `ComplaintForm` | `Forms/ComplaintForm.cs` | One role-aware semester-sized screen for Student tracking/submission, Faculty assigned work and Admin triage/lifecycle controls |
+| Existing storage/indexes | `DataAccess/` | Authoritative complaint linked list, `ComplaintsById` custom hash index and `complaints.txt` repository |
+| Wiring | `Program.cs`, `Forms/LoginForm.cs`, `Forms/MainDashboard.cs` | Construct one shared service and replace the Complaints placeholder with the real form |
+
+`ComplaintService` rebuilds its derived `CustomMaxHeap<Complaint>` after every complaint mutation. Only unassigned `Open` complaints enter the heap; extraction uses priority descending, creation time ascending and complaint ID ascending. Resolution notes remain outside the entity schema and are persisted in `ComplaintResolved` activity descriptions. Non-Admin dashboard activity filters detailed complaint actions to preserve role-scoped complaint privacy.
+
 ## UI shell
 
-- One `MainDashboard` per login. Child modules load into the content panel (`_contentHost`) as visible user controls or forms; Students, Faculty, Departments, Facilities and Reservations now load their Phase 7/8 forms, while later modules load `ModulePlaceholderView`; no duplicate dashboard windows are opened.
+- One `MainDashboard` per login. Child modules load into the content panel (`_contentHost`) as visible user controls or forms; Students, Faculty, Departments, Facilities, Reservations and Complaints now load their real Phase 7–9 forms, while later modules load `ModulePlaceholderView`; no duplicate dashboard windows are opened.
 - Navigation visibility follows the role, but service-level checks remain the real authority:
   - All roles: Dashboard, Reservations, Complaints, Events, Campus Navigation, DSA Lab.
   - Admin/Faculty: Students, Faculty, Departments, Reports.

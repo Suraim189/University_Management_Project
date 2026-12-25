@@ -88,7 +88,7 @@ If the WinForms project cannot be referenced cleanly by the test runner, extract
 | Departments (implemented Phase 7) | Add/edit, duplicate name (case-insensitive), delete with members blocked, Student/Faculty member lists, role checks |
 | Facilities (implemented Phase 8) | CRUD, duplicate name/ID, capacity > 0, location exists, inactive cannot be booked, delete blocked by any reservation, search/sort/BST ordering, role checks, activity logging, storage rollback |
 | Reservations (implemented Phase 8) | Free slot, exact/partial overlap rejected, back-to-back boundary (`end == start` allowed), future validation, missing/inactive facility rejected, waitlist order, Admin override role/reason/logging, FCFS promotion/skip ineligible/no eligible, cancel/delete/visibility/ownership, stack undo revalidation, storage rollback |
-| Complaints | Submit, priority order, tie-break by time, assign, resolve, heap excludes resolved, stale heap entry not processed |
+| Complaints (implemented Phase 9; dedicated service tests pending) | Student Medium/Open submission and owner visibility; Faculty assigned-only visibility/start/resolve; Admin priority order, `(Priority desc, CreatedAt asc, ComplaintId asc)` tie-break, active-Faculty assignment/reassignment, close; heap excludes assigned/resolved rows; stale heap entries are not processed; activity privacy and storage rollback |
 | Events | Capacity 1, fill capacity, waitlist, cancel + promotion, duplicate registration, ranking order |
 | Navigation | Known small graph path/distance, unreachable pair, DFS visited set, Prim total |
 | Undo/redo | Add → undo → redo; update → undo; delete → undo; new action clears redo; unsupported action rejected |

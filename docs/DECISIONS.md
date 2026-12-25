@@ -452,3 +452,36 @@ Phase 8 adds facility management and conflict-free reservations with a first-com
 - Allowing only Admin to request bookings or see the waiting list — rejected; students/faculty need to book and understand queue position, with services limiting them to their own reservations.
 - Making every cancellation undoable, including ones that promoted a request — rejected because demoting a promoted booking would surprise another user and complicate conflict guarantees.
 - Allowing Admin override to ignore inactive facilities or past times — rejected; those are validation invariants rather than booking conflicts.
+
+---
+
+## ADR-018 — Semester-sized complaint workflow (Phase 9)
+
+- **Date:** 2026-12-24
+- **Status:** Accepted
+- **Deciders:** M. Umair (team phase-gate review pending)
+
+### Context
+The full blueprint allows separate submitter and Admin screens plus broader maintenance features. CampusConnect is a semester DSA project, so Phase 9 must visibly demonstrate the max heap, hash lookup, linked-list records, role checks and persistence without introducing a maintenance role, comments, attachments, notifications or enterprise workflow.
+
+### Decision
+- Use one role-aware `ComplaintForm` rather than separate `ComplaintForm` and `ComplaintAdminForm` classes. `ComplaintService` remains the authorization boundary.
+- Students submit category/description and view only their own complaints. New complaints are always `Medium`, `Open`, unassigned and timestamped by the service.
+- Faculty view only assigned complaints and may perform `Assigned → InProgress → Resolved`. Admin views all, changes active complaint priority, assigns/reassigns active Faculty, may start/resolve, and closes `Resolved` complaints. There is no maintenance role, unassign, reopen or hard delete.
+- Persist `Faculty.UserId` in `AssignedTo`, while accepting legacy `FacultyId` values when reading. Starting/resolving requires a resolvable active Faculty account.
+- The triage `CustomMaxHeap<Complaint>` contains only unassigned `Open` complaints. Higher priority wins; ties use earlier `CreatedAt`, then ascending ordinal `ComplaintId`. Rebuild after every priority/status/assignment mutation.
+- Keep the existing complaint schema. A required resolution note is persisted in the append-only `ComplaintResolved` activity description. Detailed complaint activity is Admin-only in the shared dashboard feed.
+- General undo/redo stays in Phase 12. Phase 9 adds no attachments, notifications, SLA tracking or separate complaint-history entity.
+
+### Consequences
+- The module remains small enough to explain in a semester viva while demonstrating the required max heap in a real workflow.
+- One form reduces duplicate WinForms layout code; service-level role checks still prevent cross-role access.
+- Rebuilding the heap is O(n log n) after a mutation, which is acceptable for the project dataset and avoids stale mutable heap entries.
+- Resolution notes are persisted but unstructured; future note-specific reporting would require a schema change or separate history model.
+- The scope differs from the blueprint's suggested two-screen inventory, so this ADR records the approved simplification instead of silently omitting it.
+
+### Alternatives considered
+- Add a Maintenance role — rejected because the agreed authentication model contains only Admin, Faculty and Student.
+- Let submitters choose priority — rejected to prevent every complaint being marked Critical; Admin owns triage.
+- Add a resolution-note column/history entity — rejected to avoid a Phase 9 schema migration for a semester-sized workflow.
+- Update heap entries in place — rejected because mutable complaint references can leave heap ordering stale; rebuilding is simpler and safer.
